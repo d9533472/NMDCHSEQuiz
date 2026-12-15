@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HSE 有獎徵答</title>
+<style>
+  :root {
+    --bg: #f3f6f4;
+    --card: #ffffff;
+    --ink: #1d2a24;
+    --muted: #5d6d65;
+    --line: #dfe6e2;
+    --brand: #17795a;
+    --brand-ink: #ffffff;
+    --brand-soft: #e3f2ec;
+    --accent: #e8792b;
+    --accent-soft: #fdf0e6;
+    --danger: #c23b30;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Microsoft JhengHei", "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; }
+  header.top { text-align: center; margin: 8px 0 20px; }
+  header.top .tag {
+    display: inline-block; background: var(--brand-soft); color: var(--brand);
+    font-weight: 700; font-size: 14px; padding: 3px 12px; border-radius: 99px;
+  }
+  header.top h1 { margin: 8px 0 0; font-size: 26px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 20px; margin-bottom: 16px;
+  }
+  .card h2 { margin: 0 0 12px; font-size: 18px; }
+  ol.rules { margin: 0; padding-left: 22px; }
+  ol.rules li { margin: 6px 0; }
+  ol.rules b { color: var(--brand); }
+  label.f { display: block; font-weight: 700; margin: 14px 0 6px; }
+  input[type=text] {
+    width: 100%; font: inherit; font-size: 17px; padding: 10px 12px;
+    border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink);
+  }
+  input[type=text]:focus { outline: 2px solid var(--brand); border-color: transparent; }
+  .seg { display: flex; gap: 10px; }
+  .seg button { flex: 1; }
+  .btn {
+    font: inherit; font-size: 17px; font-weight: 700; cursor: pointer;
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    border-radius: 10px; padding: 11px 16px;
+  }
+  .btn.sel { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
+  .btn.primary { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); width: 100%; margin-top: 18px; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .msg { margin-top: 10px; font-size: 15px; min-height: 1.6em; }
+  .msg.err { color: var(--danger); }
+
+  .board { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 560px) { .board { grid-template-columns: 1fr; } }
+  .board h3 { margin: 0 0 6px; font-size: 16px; display: flex; justify-content: space-between; align-items: baseline; }
+  .board h3 small { color: var(--muted); font-weight: 400; font-size: 13px; }
+  .board table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .board td { padding: 6px 4px; border-bottom: 1px solid var(--line); }
+  .board td.r { width: 2.2em; color: var(--muted); text-align: center; }
+  .board td.s { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .board td.t { text-align: right; color: var(--muted); font-size: 13px; width: 4.5em; font-variant-numeric: tabular-nums; }
+  .board tr.win td.r { color: var(--accent); font-weight: 700; }
+  .board tr.cut td { border-bottom: 2px dashed var(--accent); }
+  .empty { color: var(--muted); font-size: 14px; padding: 8px 0; }
+  .note { color: var(--muted); font-size: 13px; margin-top: 10px; }
+
+  .overlay {
+    position: fixed; inset: 0; background: rgba(20, 40, 32, .92); color: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; text-align: center; padding: 16px;
+  }
+  .overlay .n { font-size: 96px; font-weight: 800; line-height: 1; margin: 12px 0; }
+
+  .video { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; }
+  .video > div, .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .watch { margin-top: 12px; }
+  .bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 0; background: var(--brand); transition: width .3s; }
+  .watch p { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+
+  .qhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .qno { font-weight: 700; color: var(--brand); }
+  .timer { font-variant-numeric: tabular-nums; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: var(--brand-soft); color: var(--brand); font-size: 15px; }
+  .timer.over { background: var(--accent-soft); color: var(--accent); }
+  .qtype { display: inline-block; font-size: 13px; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; margin-right: 6px; vertical-align: 2px; }
+  .qtext { font-size: 19px; font-weight: 700; margin: 12px 0 16px; }
+  .opts { display: grid; gap: 10px; }
+  .opts .btn { text-align: left; font-weight: 400; display: flex; gap: 10px; align-items: flex-start; }
+  .opts .btn b { flex: none; width: 1.6em; }
+  .opts.tf { grid-template-columns: 1fr 1fr; }
+  .opts.tf .btn { justify-content: center; font-size: 20px; font-weight: 700; }
+
+  .result { text-align: center; }
+  .result .big { font-size: 72px; font-weight: 800; color: var(--brand); line-height: 1.1; }
+  .result dl { display: grid; grid-template-columns: auto auto; gap: 4px 16px; justify-content: center; margin: 16px 0 0; }
+  .result dt { color: var(--muted); text-align: right; }
+  .result dd { margin: 0; text-align: left; font-weight: 700; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="tag" id="monthTag">12 月 HSE 主題</span>
+    <h1>高架作業安全 有獎徵答</h1>
+  </header>
+
+  <!-- 1. 首頁 -->
+  <section id="pHome">
+    <div class="card">
+      <h2>活動規則</h2>
+      <ol class="rules">
+        <li>本月 HSE 主題為<b>高架作業</b>，之後每月皆會有有獎徵答活動。</li>
+        <li>獎勵為 <b>500 元悠遊卡</b>，台北辦公室 <b>5</b> 位名額，台中辦公室 <b>10</b> 位名額。</li>
+        <li>請仔細把影片看完，題目及觀念都是從影片出。</li>
+        <li>作答機會<b>只有一次</b>，但影片可以重複觀看直到熟悉。</li>
+        <li>共 10 題，每題 10 分，答對得分，答錯不倒扣。</li>
+        <li>作答時間獎勵：10 題<b>在 30 秒內答完不扣分</b>，超過 30 秒後每 5 秒扣 2 分。</li>
+      </ol>
+
+      <label class="f" for="name">姓名</label>
+      <input type="text" id="name" maxlength="30" autocomplete="name" placeholder="請輸入中文全名">
+
+      <label class="f">辦公室</label>
+      <div class="seg" id="office">
+        <button type="button" class="btn" data-v="台北">台北辦公室</button>
+        <button type="button" class="btn" data-v="台中">台中辦公室</button>
+      </div>
+
+      <button type="button" class="btn primary" id="agree">我已了解規則</button>
+      <div class="msg" id="homeMsg"></div>
+    </div>
+
+    <div class="card">
+      <h2>目前答題狀況</h2>
+      <div class="board">
+        <div><h3>台北辦公室 <small>前 5 名獲獎</small></h3><div id="boardTP"></div></div>
+        <div><h3>台中辦公室 <small>前 10 名獲獎</small></h3><div id="boardTC"></div></div>
+      </div>
+      <p class="note">依分數高低排序，同分時用時較短者在前。虛線以上為目前的獲獎名額。</p>
+    </div>
+  </section>
+
+  <!-- 2. 影片頁 -->
+  <section id="pVideo" hidden>
+    <div class="card">
+      <h2>請先觀看影片</h2>
+      <div class="video"><div id="player"></div></div>
+      <div class="watch">
+        <div class="bar"><i id="watchBar"></i></div>
+        <p id="watchText">影片看完後即可開始作答，影片可重複觀看。</p>
+      </div>
+      <button type="button" class="btn primary" id="startQuiz" disabled>開始作答（按下後開始計時）</button>
+      <div class="msg" id="videoMsg"></div>
+    </div>
+  </section>
+
+  <!-- 3. 答題頁 -->
+  <section id="pQuiz" hidden>
+    <div class="card">
+      <div class="qhead">
+        <span class="qno" id="qNo"></span>
+        <span class="timer" id="timer">0.0 秒</span>
+      </div>
+      <div class="bar"><i id="qBar"></i></div>
+      <div class="qtext" id="qText"></div>
+      <div class="opts" id="qOpts"></div>
+      <button type="button" class="btn primary" id="next" disabled>下一題</button>
+      <div class="msg" id="quizMsg"></div>
+    </div>
+  </section>
+
+  <!-- 4. 結果頁 -->
+  <section id="pResult" hidden>
+    <div class="card result">
+      <h2>作答完成！</h2>
+      <div class="big" id="rScore"></div>
+      <div>分</div>
+      <dl>
+        <dt>答對</dt><dd id="rCorrect"></dd>
+        <dt>原始分數</dt><dd id="rRaw"></dd>
+        <dt>作答用時</dt><dd id="rTime"></dd>
+        <dt>時間扣分</dt><dd id="rDeduct"></dd>
+      </dl>
+      <button type="button" class="btn primary" id="toHome">回首頁看答題狀況</button>
+    </div>
+  </section>
+</div>
+
+<div class="overlay" id="countdown" hidden>
+  <div>即將進入影片</div>
+  <div class="n" id="cdNum">5</div>
+  <div>請仔細觀看，題目都從影片出</div>
+</div>
+
+<script>
+// ====== 設定 ======
+const API_URL = 'https://script.google.com/macros/s/AKfycbz4Z_J1t67l8pzq86fYk0djAGr8cbT0xWp08Jge_hv_rzTt4aT6rTYJaE04NXwryQi-8A/exec'; // Apps Script 網頁應用程式網址
+const VIDEO_ID = 'bzv9xSQkzFc'; // 換成你上傳的 YouTube 影片 ID
+const FREE_SEC = 30, STEP_SEC = 5, STEP_PTS = 2;
+const PRIZES = { '台北': 5, '台中': 10 };
+const WATCH_REQUIRED = 0.9;    // 至少看過 90% 的片段才能作答
+
+// 答案只在後端
+const QUESTIONS = [
+  { q: '使用梯子時，影片要求身體應保持幾點接觸？', o: ['一點', '兩點', '三點', '四點'] },
+  { q: '下列何者「不屬於」影片列出的高處作業常見事故原因？', o: ['未受過訓練的勞工', '缺乏規劃', '安全帶狀況不良', '作業人員經驗太豐富'] },
+  { q: '依影片所述，下列哪一種墜落「不會」造成傷害？', o: ['從施工架上摔落', '從梯子上摔落', '只有幾公分高的墜落', '以上皆可能造成傷害'] },
+  { tf: true, q: '環保人員上煙道採樣平台執行排放檢測時，因為只是短時間採樣、很快就下來，可以不必扣安全帶。' },
+  { q: '影片建議，安全帶應該在什麼時候檢查？', o: ['每年定期檢查一次即可', '每次使用前', '發現損壞時再檢查', '由主管決定'] },
+  { q: '使用安全帶時，錨定點應該設在哪裡比較安全？', o: ['腳邊', '腰部以下', '頭頂上方', '哪裡方便就扣哪裡'] },
+  { q: '影片最後提醒，從事高處作業的人都必須先做到什麼？', o: ['購買保險', '受過訓練', '自備工具', '兩人以上同行'] },
+  { tf: true, q: '到廢水處理場巡檢時，若現場有開挖區或池體開口，應設置堅固的護欄，並標示作業區域提醒他人。' },
+  { q: '下列哪一項是影片中提到的正確做法？', o: ['為了趕工，可以使用臨時拼湊的施工架', '可以從施工架上把工具丟給下方同事', '在高處作業時，應保持工作區域整潔', '梯子不夠高時，可以墊在箱子上'] },
+  { q: '為了避免物品從高處掉落傷到下方人員，影片建議在上層設置什麼？', o: ['安全網或圍欄', '警示燈', '灑水設備', '監視器'] },
+];
+
+// ====== 共用 ======
+const $ = id => document.getElementById(id);
+const state = { name: '', office: '', answers: [], qi: 0, t0: 0, tick: null };
+
+function show(page) {
+  for (const id of ['pHome', 'pVideo', 'pQuiz', 'pResult']) $(id).hidden = id !== page;
+  window.scrollTo(0, 0);
+}
+function setMsg(el, text, err) { el.textContent = text || ''; el.classList.toggle('err', !!err); }
+
+async function apiGet(params) {
+  const r = await fetch(API_URL + '?' + new URLSearchParams(params));
+  return r.json();
+}
+async function apiPost(body) {
+  const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+  return r.json();
+}
+function fmtSec(s) { return Number(s).toFixed(1) + ' 秒'; }
+
+// ====== 首頁 ======
+try { $('name').value = localStorage.getItem('hseq-name') || ''; } catch (e) {}
+document.querySelectorAll('#office .btn').forEach(b => b.onclick = () => {
+  state.office = b.dataset.v;
+  document.querySelectorAll('#office .btn').forEach(x => x.classList.toggle('sel', x === b));
+});
+
+$('agree').onclick = async () => {
+  const name = $('name').value.replace(/\s+/g, ' ').trim();
+  const msg = $('homeMsg');
+  if (!name) return setMsg(msg, '請填寫姓名', true);
+  if (!state.office) return setMsg(msg, '請選擇辦公室', true);
+  if (!API_URL) return setMsg(msg, '系統尚未設定完成，請稍後再試', true);
+  state.name = name;
+  try { localStorage.setItem('hseq-name', name); } catch (e) {}
+
+  $('agree').disabled = true;
+  setMsg(msg, '確認中…');
+  try {
+    const r = await apiGet({ action: 'check', name, office: state.office });
+    if (!r.ok) throw new Error(r.error);
+    if (r.done) { setMsg(msg, `${name}（${state.office}）已經作答過了，得分 ${r.score} 分。每人只有一次作答機會喔！`, true); return; }
+  } catch (e) {
+    setMsg(msg, '連線失敗，請再試一次', true); return;
+  } finally {
+    $('agree').disabled = false;
+  }
+  setMsg(msg, '');
+  countdown();
+};
+
+function countdown() {
+  let n = 5;
+  $('cdNum').textContent = n;
+  $('countdown').hidden = false;
+  const t = setInterval(() => {
+    n--;
+    if (n > 0) { $('cdNum').textContent = n; return; }
+    clearInterval(t);
+    $('countdown').hidden = true;
+    show('pVideo');
+    initPlayer();
+  }, 1000);
+}
+
+function renderBoard(list) {
+  for (const [office, el] of [['台北', $('boardTP')], ['台中', $('boardTC')]]) {
+    const rows = list.filter(r => r.office === office);
+    el.textContent = '';
+    if (!rows.length) { const p = document.createElement('div'); p.className = 'empty'; p.textContent = '目前還沒有人作答'; el.append(p); continue; }
+    const table = document.createElement('table');
+    rows.forEach((r, i) => {
+      const tr = table.insertRow();
+      if (i < PRIZES[office]) tr.className = 'win';
+      if (i === PRIZES[office] - 1 && rows.length > PRIZES[office]) tr.classList.add('cut');
+      const cells = [[i + 1, 'r'], [r.name, ''], [Number(r.elapsed).toFixed(1) + 's', 't'], [r.score + ' 分', 's']];
+      for (const [v, c] of cells) { const td = tr.insertCell(); td.textContent = v; if (c) td.className = c; }
+    });
+    el.append(table);
+  }
+}
+async function loadBoard() {
+  if (!API_URL) { renderBoard([]); return; }
+  try {
+    const r = await apiGet({ action: 'board' });
+    if (r.ok) renderBoard(r.list);
+  } catch (e) {
+    $('boardTP').textContent = '排行榜載入失敗';
+  }
+}
+loadBoard();
+
+// ====== 影片頁 ======
+let player = null, watched = new Set(), duration = 0, lastT = 0, ended = false, watchTimer = null;
+
+function initPlayer() {
+  if (player) return;
+  if (window.YT && YT.Player) return makePlayer();
+  window.onYouTubeIframeAPIReady = makePlayer;
+  const s = document.createElement('script');
+  s.src = 'https://www.youtube.com/iframe_api';
+  s.onerror = fallbackPlayer;
+  document.head.append(s);
+  setTimeout(() => { if (!player) fallbackPlayer(); }, 12000);
+}
+function makePlayer() {
+  if (player) return;
+  player = new YT.Player('player', {
+    videoId: VIDEO_ID,
+    playerVars: { rel: 0, playsinline: 1, modestbranding: 1 },
+    events: {
+      onReady: () => { duration = player.getDuration() || 0; },
+      onStateChange: e => { if (e.data === YT.PlayerState.ENDED) { ended = true; updateWatch(); } },
+    },
+  });
+  watchTimer = setInterval(() => {
+    if (!player.getPlayerState || player.getPlayerState() !== YT.PlayerState.PLAYING) { lastT = player.getCurrentTime ? player.getCurrentTime() : 0; return; }
+    if (!duration) duration = player.getDuration() || 0;
+    const t = player.getCurrentTime();
+    // 只計入正常播放的片段（快轉跳過的不算）
+    if (t > lastT && t - lastT <= 2.5) for (let s = Math.floor(lastT); s <= Math.floor(t); s++) watched.add(s);
+    lastT = t;
+    updateWatch();
+  }, 500);
+}
+// YouTube API 無法載入時：改用一般嵌入，並在影片長度過後開放作答
+function fallbackPlayer() {
+  if (player) return;
+  player = 'fallback';
+  const f = document.createElement('iframe');
+  f.src = `https://www.youtube.com/embed/${VIDEO_ID}?rel=0&playsinline=1`;
+  f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+  $('player').replaceWith(f);
+  let left = 270;
+  const t = setInterval(() => {
+    left--;
+    $('watchText').textContent = left > 0 ? `請觀看影片，${left} 秒後可開始作答。` : '可以開始作答了！影片仍可重複觀看。';
+    $('watchBar').style.width = Math.min(100, (270 - left) / 270 * 100) + '%';
+    if (left <= 0) { clearInterval(t); $('startQuiz').disabled = false; }
+  }, 1000);
+}
+function updateWatch() {
+  const total = Math.max(1, Math.floor(duration));
+  const pct = Math.min(1, watched.size / total);
+  $('watchBar').style.width = (pct * 100).toFixed(0) + '%';
+  const ok = pct >= WATCH_REQUIRED && ended;
+  $('startQuiz').disabled = !ok;
+  $('watchText').textContent = ok
+    ? '已看完影片，可以開始作答了！影片仍可重複觀看。'
+    : `已觀看 ${(pct * 100).toFixed(0)}%，影片看完後即可開始作答（不能快轉跳過）。`;
+}
+
+$('startQuiz').onclick = async () => {
+  const btn = $('startQuiz'), msg = $('videoMsg');
+  btn.disabled = true;
+  setMsg(msg, '準備題目中…');
+  try {
+    const r = await apiPost({ action: 'start', name: state.name, office: state.office });
+    if (!r.ok) {
+      setMsg(msg, r.error === 'already' ? '你已經作答過了，每人只有一次作答機會。' : '發生錯誤：' + r.error, true);
+      return;
+    }
+  } catch (e) {
+    setMsg(msg, '連線失敗，請再按一次', true); btn.disabled = false; return;
+  }
+  setMsg(msg, '');
+  if (player && player.pauseVideo) player.pauseVideo();
+  clearInterval(watchTimer);
+  state.answers = []; state.qi = 0;
+  show('pQuiz');
+  renderQ();
+  state.t0 = performance.now();
+  state.tick = setInterval(tickTimer, 100);
+};
+
+// ====== 答題頁 ======
+function elapsed() { return (performance.now() - state.t0) / 1000; }
+function tickTimer() {
+  const s = elapsed(), el = $('timer');
+  if (s <= FREE_SEC) {
+    el.textContent = `${s.toFixed(1)} 秒・剩 ${Math.ceil(FREE_SEC - s)} 秒不扣分`;
+    el.classList.remove('over');
+  } else {
+    el.textContent = `${s.toFixed(1)} 秒・扣 ${Math.ceil((s - FREE_SEC) / STEP_SEC) * STEP_PTS} 分`;
+    el.classList.add('over');
+  }
+}
+
+function renderQ() {
+  const i = state.qi, Q = QUESTIONS[i], last = i === QUESTIONS.length - 1;
+  $('qNo').textContent = `第 ${i + 1} / ${QUESTIONS.length} 題`;
+  $('qBar').style.width = (i / QUESTIONS.length * 100) + '%';
+  const qt = $('qText');
+  qt.textContent = '';
+  const tag = document.createElement('span');
+  tag.className = 'qtype';
+  tag.textContent = Q.tf ? '是非' : '選擇';
+  qt.append(tag, Q.q);
+
+  const box = $('qOpts');
+  box.textContent = '';
+  box.classList.toggle('tf', !!Q.tf);
+  const opts = Q.tf ? [['O', '⭕ 對'], ['X', '❌ 錯']] : Q.o.map((t, k) => ['ABCD'[k], t]);
+  for (const [v, t] of opts) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn';
+    if (Q.tf) b.textContent = t;
+    else { const k = document.createElement('b'); k.textContent = `(${v})`; const sp = document.createElement('span'); sp.textContent = t; b.append(k, sp); }
+    b.onclick = () => {
+      state.answers[i] = v;
+      box.querySelectorAll('.btn').forEach(x => x.classList.toggle('sel', x === b));
+      $('next').disabled = false;
+    };
+    box.append(b);
+  }
+  $('next').disabled = true;
+  $('next').textContent = last ? '送出答案' : '下一題';
+}
+
+$('next').onclick = () => {
+  if (state.answers[state.qi] == null) return;
+  if (state.qi < QUESTIONS.length - 1) { state.qi++; renderQ(); window.scrollTo(0, 0); return; }
+  submit();
+};
+
+async function submit(retry) {
+  const btn = $('next'), msg = $('quizMsg');
+  if (!retry) { clearInterval(state.tick); state.final = elapsed(); tickTimer(); }
+  btn.disabled = true;
+  $('qOpts').querySelectorAll('.btn').forEach(b => b.disabled = true);
+  $('qBar').style.width = '100%';
+  setMsg(msg, '計算分數中…');
+  try {
+    const r = await apiPost({ action: 'submit', name: state.name, office: state.office, answers: state.answers, elapsed: state.final });
+    if (!r.ok) { setMsg(msg, r.error === 'already' ? '你已經作答過了，每人只有一次作答機會。' : '發生錯誤：' + r.error, true); return; }
+    $('rScore').textContent = r.score;
+    $('rCorrect').textContent = `${r.correct} / ${r.total} 題`;
+    $('rRaw').textContent = `${r.raw} 分`;
+    $('rTime').textContent = fmtSec(r.elapsed);
+    $('rDeduct').textContent = r.deduction ? `−${r.deduction} 分` : '不扣分 🎉';
+    setMsg(msg, '');
+    show('pResult');
+    loadBoard();
+  } catch (e) {
+    setMsg(msg, '連線失敗，請按「重新送出」', true);
+    btn.textContent = '重新送出'; btn.disabled = false;
+    btn.onclick = () => submit(true);
+  }
+}
+
+$('toHome').onclick = () => { show('pHome'); loadBoard(); };
+</script>
+</body>
+</html>
