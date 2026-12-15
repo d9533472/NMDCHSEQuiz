@@ -2,165 +2,407 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HSE 有獎徵答</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HSE Engagement Prize Quiz | NMDC Energy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #f3f6f4;
+    --navy: #0c2b3d;
+    --navy-2: #12405a;
+    --green: #22b04b;
+    --green-d: #189040;
+    --green-soft: #e6f6eb;
+    --bg: #eef2f5;
     --card: #ffffff;
-    --ink: #1d2a24;
-    --muted: #5d6d65;
-    --line: #dfe6e2;
-    --brand: #17795a;
-    --brand-ink: #ffffff;
-    --brand-soft: #e3f2ec;
-    --accent: #e8792b;
-    --accent-soft: #fdf0e6;
-    --danger: #c23b30;
-    --radius: 14px;
+    --ink: #10232f;
+    --muted: #637582;
+    --line: #e2e8ed;
+    --gold: #f2b01e;
+    --silver: #a9b4bd;
+    --bronze: #cf8a4f;
+    --warn: #ef7d22;
+    --warn-soft: #fff1e5;
+    --danger: #d64235;
+    --shadow: 0 1px 2px rgba(12, 43, 61, .06), 0 8px 24px rgba(12, 43, 61, .08);
+    --r: 18px;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body {
     background: var(--bg);
     color: var(--ink);
-    font-family: "Microsoft JhengHei", "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+    font-family: "Inter", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
     line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
   }
-  .wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; }
-  header.top { text-align: center; margin: 8px 0 20px; }
-  header.top .tag {
-    display: inline-block; background: var(--brand-soft); color: var(--brand);
-    font-weight: 700; font-size: 14px; padding: 3px 12px; border-radius: 99px;
+  button { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+
+  /* ---------- 頂部列 ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 5;
+    background: rgba(255, 255, 255, .92); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
   }
-  header.top h1 { margin: 8px 0 0; font-size: 26px; }
-  .card {
-    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-    padding: 20px; margin-bottom: 16px;
+  .topbar .in { max-width: 880px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 12px; }
+  .topbar img { height: 30px; display: block; }
+  .topbar .sep { width: 1px; height: 24px; background: var(--line); }
+  .topbar .name { font-weight: 800; font-size: 14px; letter-spacing: .02em; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topbar .lang {
+    margin-left: auto; flex: none; display: flex; border: 1px solid var(--line); border-radius: 99px; padding: 3px; background: #fff;
   }
-  .card h2 { margin: 0 0 12px; font-size: 18px; }
-  ol.rules { margin: 0; padding-left: 22px; }
-  ol.rules li { margin: 6px 0; }
-  ol.rules b { color: var(--brand); }
-  label.f { display: block; font-weight: 700; margin: 14px 0 6px; }
-  input[type=text] {
-    width: 100%; font: inherit; font-size: 17px; padding: 10px 12px;
-    border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink);
+  .topbar .lang button { border: 0; background: none; cursor: pointer; font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 99px; color: var(--muted); }
+  .topbar .lang button.on { background: var(--navy); color: #fff; }
+  @media (max-width: 480px) { .topbar .sep, .topbar .name { display: none; } }
+
+  /* ---------- 主視覺 ---------- */
+  .hero {
+    position: relative; overflow: hidden; color: #fff;
+    background: radial-gradient(120% 140% at 100% 0%, var(--navy-2) 0%, var(--navy) 55%, #081d29 100%);
   }
-  input[type=text]:focus { outline: 2px solid var(--brand); border-color: transparent; }
-  .seg { display: flex; gap: 10px; }
-  .seg button { flex: 1; }
+  .hero::before, .hero::after {
+    content: ""; position: absolute; top: -40%; height: 180%; width: 140px; transform: skewX(-28deg);
+  }
+  .hero::before { right: 14%; background: linear-gradient(180deg, rgba(34, 176, 75, .55), rgba(34, 176, 75, 0)); }
+  .hero::after { right: calc(14% + 160px); background: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0)); }
+  .hero .in { position: relative; z-index: 1; max-width: 880px; margin: 0 auto; padding: 34px 16px 64px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700;
+    background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .18); padding: 4px 12px; border-radius: 99px;
+  }
+  .chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(34, 176, 75, .25); }
+  .hero h1 { margin: 14px 0 4px; font-size: clamp(28px, 6vw, 44px); line-height: 1.15; font-weight: 800; letter-spacing: -.01em; }
+  .hero h1 em { font-style: normal; color: var(--green); }
+  .hero p { margin: 0; color: rgba(255, 255, 255, .78); font-size: 16px; }
+
+  /* 步驟 */
+  .steps { display: flex; gap: 6px; margin-top: 22px; flex-wrap: wrap; }
+  .steps > span {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: rgba(255, 255, 255, .6);
+    padding: 4px 12px 4px 4px; border-radius: 99px; background: rgba(255, 255, 255, .06);
+  }
+  .steps b { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; background: rgba(255, 255, 255, .12); }
+  .steps > span.on { color: #fff; background: rgba(34, 176, 75, .22); }
+  .steps > span.on b { background: var(--green); }
+  .steps > span.done b { background: rgba(34, 176, 75, .6); }
+  @media (max-width: 480px) { .hero .in { padding-top: 24px; } .hero p { font-size: 14px; } .steps > span { font-size: 12px; } }
+
+  .main { max-width: 880px; margin: -40px auto 0; padding: 0 16px 56px; position: relative; z-index: 2; }
+  .card { background: var(--card); border-radius: var(--r); box-shadow: var(--shadow); padding: 24px; margin-bottom: 18px; }
+  .card h2 { margin: 0 0 16px; font-size: 19px; display: flex; align-items: center; gap: 10px; }
+  .card h2::before { content: ""; width: 6px; height: 20px; border-radius: 3px; background: var(--green); }
+  @media (max-width: 480px) { .card { padding: 18px; } }
+
+  /* 重點數字 */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+  .stat { border-radius: 14px; padding: 14px; background: linear-gradient(160deg, #f4f8fa, #eaf1f5); }
+  .stat .k { font-size: 12px; color: var(--muted); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+  .stat .v { font-size: 24px; font-weight: 900; color: var(--navy); line-height: 1.25; }
+  .stat .v small { font-size: 13px; font-weight: 700; color: var(--muted); }
+  .stat.g { background: linear-gradient(160deg, #1fae49, #158a3a); }
+  .stat.g .k, .stat.g .v small { color: rgba(255, 255, 255, .8); }
+  .stat.g .v { color: #fff; }
+  @media (max-width: 560px) { .stats { grid-template-columns: 1fr 1fr; } .stat.g { grid-column: span 2; } }
+
+  ol.rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: r; }
+  ol.rules li { counter-increment: r; position: relative; padding-left: 38px; min-height: 26px; }
+  ol.rules li::before {
+    content: counter(r); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center;
+    background: var(--green-soft); color: var(--green-d); font-weight: 800; font-size: 13px;
+  }
+  ol.rules b { color: var(--navy); }
+
+  /* 表單 */
+  .fl { display: block; font-weight: 700; font-size: 14px; margin: 22px 0 8px; color: var(--navy); }
+  .input {
+    width: 100%; font: inherit; font-size: 17px; padding: 13px 16px; border: 1.5px solid var(--line); border-radius: 12px;
+    background: #f8fafb; color: var(--ink); transition: border-color .15s, background .15s;
+  }
+  .input:focus { outline: none; border-color: var(--green); background: #fff; box-shadow: 0 0 0 4px rgba(34, 176, 75, .12); }
+  .offices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .office {
+    cursor: pointer; text-align: left; border: 1.5px solid var(--line); background: #f8fafb; border-radius: 14px; padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px; transition: all .15s;
+  }
+  .office:hover { border-color: #b9c7d0; }
+  .office .ic { width: 38px; height: 38px; border-radius: 10px; background: #fff; display: grid; place-items: center; border: 1px solid var(--line); flex: none; }
+  .office .ic svg { width: 20px; height: 20px; stroke: var(--navy); }
+  .office b { display: block; font-size: 16px; }
+  .office small { color: var(--muted); font-size: 13px; }
+  .office.sel { border-color: var(--green); background: var(--green-soft); box-shadow: 0 0 0 4px rgba(34, 176, 75, .12); }
+  .office.sel .ic { background: var(--green); border-color: var(--green); }
+  .office.sel .ic svg { stroke: #fff; }
+
   .btn {
-    font: inherit; font-size: 17px; font-weight: 700; cursor: pointer;
-    border: 1px solid var(--line); background: #fff; color: var(--ink);
-    border-radius: 10px; padding: 11px 16px;
+    cursor: pointer; border: 0; border-radius: 14px; padding: 15px 20px; font-size: 17px; font-weight: 800; width: 100%;
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px; transition: transform .1s, box-shadow .15s, background .15s;
   }
-  .btn.sel { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
-  .btn.primary { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); width: 100%; margin-top: 18px; }
-  .btn:disabled { opacity: .45; cursor: not-allowed; }
-  .msg { margin-top: 10px; font-size: 15px; min-height: 1.6em; }
-  .msg.err { color: var(--danger); }
+  .btn.primary { background: linear-gradient(180deg, #27bb53, var(--green-d)); color: #fff; box-shadow: 0 6px 16px rgba(34, 176, 75, .3); margin-top: 22px; }
+  .btn.primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(34, 176, 75, .35); }
+  .btn.dark { background: var(--navy); color: #fff; margin-top: 22px; }
+  .btn:disabled { background: #c9d3da; box-shadow: none; cursor: not-allowed; color: #fff; }
+  .btn svg { width: 20px; height: 20px; }
+  .msg { margin-top: 12px; font-size: 15px; min-height: 1.6em; text-align: center; color: var(--muted); }
+  .msg.err { color: var(--danger); font-weight: 700; }
 
-  .board { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  @media (max-width: 560px) { .board { grid-template-columns: 1fr; } }
-  .board h3 { margin: 0 0 6px; font-size: 16px; display: flex; justify-content: space-between; align-items: baseline; }
-  .board h3 small { color: var(--muted); font-weight: 400; font-size: 13px; }
-  .board table { width: 100%; border-collapse: collapse; font-size: 15px; }
-  .board td { padding: 6px 4px; border-bottom: 1px solid var(--line); }
-  .board td.r { width: 2.2em; color: var(--muted); text-align: center; }
-  .board td.s { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .board td.t { text-align: right; color: var(--muted); font-size: 13px; width: 4.5em; font-variant-numeric: tabular-nums; }
-  .board tr.win td.r { color: var(--accent); font-weight: 700; }
-  .board tr.cut td { border-bottom: 2px dashed var(--accent); }
-  .empty { color: var(--muted); font-size: 14px; padding: 8px 0; }
-  .note { color: var(--muted); font-size: 13px; margin-top: 10px; }
+  /* 排行榜 */
+  .tabs { display: flex; background: #f0f4f7; border-radius: 12px; padding: 4px; margin-bottom: 14px; }
+  .tabs button { flex: 1; border: 0; background: none; cursor: pointer; padding: 9px; border-radius: 9px; font-weight: 700; font-size: 15px; color: var(--muted); }
+  .tabs button.on { background: #fff; color: var(--navy); box-shadow: 0 1px 4px rgba(12, 43, 61, .12); }
+  .tabs button small { font-weight: 500; opacity: .8; }
+  .lb { display: grid; gap: 6px; }
+  .row { display: grid; grid-template-columns: 34px 1fr auto auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: #f8fafb; }
+  .row.win { background: var(--green-soft); }
+  .rk { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px; background: #fff; color: var(--muted); border: 1px solid var(--line); }
+  .row.win .rk { color: var(--green-d); border-color: rgba(34, 176, 75, .35); }
+  .rk.m1 { background: var(--gold); color: #fff; border: 0; }
+  .rk.m2 { background: var(--silver); color: #fff; border: 0; }
+  .rk.m3 { background: var(--bronze); color: #fff; border: 0; }
+  .row .nm { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .tm { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .row .sc { font-weight: 900; font-size: 18px; color: var(--navy); font-variant-numeric: tabular-nums; min-width: 3.4em; text-align: right; }
+  .row .sc small { font-size: 12px; font-weight: 700; color: var(--muted); margin-left: 2px; }
+  .cutline { display: flex; align-items: center; gap: 10px; color: var(--warn); font-size: 12px; font-weight: 800; margin: 4px 0; letter-spacing: .04em; }
+  .cutline::before, .cutline::after { content: ""; flex: 1; border-top: 2px dashed currentColor; opacity: .6; }
+  .empty { text-align: center; color: var(--muted); padding: 24px 0; font-size: 15px; }
+  .empty svg { width: 40px; height: 40px; stroke: #b9c7d0; display: block; margin: 0 auto 6px; }
+  .note { color: var(--muted); font-size: 13px; margin: 14px 0 0; }
 
-  .overlay {
-    position: fixed; inset: 0; background: rgba(20, 40, 32, .92); color: #fff;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; text-align: center; padding: 16px;
-  }
-  .overlay .n { font-size: 96px; font-weight: 800; line-height: 1; margin: 12px 0; }
-
-  .video { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; }
+  /* 影片 */
+  .video { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 14px; overflow: hidden; }
   .video > div, .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .watch { margin-top: 12px; }
-  .bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
-  .bar > i { display: block; height: 100%; width: 0; background: var(--brand); transition: width .3s; }
+  .watch { margin-top: 16px; display: flex; align-items: center; gap: 14px; }
+  .watch .pct { font-weight: 900; font-size: 22px; color: var(--navy); min-width: 3.2em; font-variant-numeric: tabular-nums; }
+  .watch .grow { flex: 1; }
+  .bar { height: 10px; background: #e6ecf0; border-radius: 99px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--green), #5fd37f); border-radius: 99px; transition: width .4s; }
   .watch p { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
 
-  .qhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
-  .qno { font-weight: 700; color: var(--brand); }
-  .timer { font-variant-numeric: tabular-nums; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: var(--brand-soft); color: var(--brand); font-size: 15px; }
-  .timer.over { background: var(--accent-soft); color: var(--accent); }
-  .qtype { display: inline-block; font-size: 13px; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; margin-right: 6px; vertical-align: 2px; }
-  .qtext { font-size: 19px; font-weight: 700; margin: 12px 0 16px; }
+  /* 答題 */
+  .qtop { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .dots { display: flex; gap: 5px; flex-wrap: wrap; }
+  .dots i { width: 22px; height: 6px; border-radius: 3px; background: #e2e8ed; }
+  .dots i.done { background: var(--green); }
+  .dots i.cur { background: var(--navy); }
+  @media (max-width: 480px) { .dots i { width: 14px; } }
+  .timer {
+    flex: none; display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 15px; font-variant-numeric: tabular-nums;
+    padding: 6px 12px; border-radius: 99px; background: var(--green-soft); color: var(--green-d);
+  }
+  .timer svg { width: 16px; height: 16px; stroke: currentColor; }
+  .timer.over { background: var(--warn-soft); color: var(--warn); }
+  .tsub { font-size: 13px; color: var(--muted); text-align: right; margin: -8px 0 10px; }
+  .tsub.over { color: var(--warn); font-weight: 700; }
+  .qmeta { display: flex; align-items: center; gap: 8px; }
+  .qno { font-size: 13px; font-weight: 800; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+  .qtype { font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 6px; background: #e8eef3; color: var(--navy); }
+  .qtype.tf { background: #fff1e5; color: var(--warn); }
+  .qtext { font-size: clamp(19px, 4.4vw, 23px); font-weight: 800; line-height: 1.45; margin: 10px 0 20px; color: var(--navy); }
   .opts { display: grid; gap: 10px; }
-  .opts .btn { text-align: left; font-weight: 400; display: flex; gap: 10px; align-items: flex-start; }
-  .opts .btn b { flex: none; width: 1.6em; }
+  .opt {
+    cursor: pointer; text-align: left; border: 1.5px solid var(--line); background: #fff; border-radius: 14px; padding: 14px 16px;
+    display: flex; gap: 14px; align-items: center; font-size: 16px; transition: all .12s;
+  }
+  .opt:hover:not(:disabled) { border-color: #b9c7d0; background: #fafcfd; }
+  .opt .lt { flex: none; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; background: #eef2f5; color: var(--navy); }
+  .opt.sel { border-color: var(--green); background: var(--green-soft); }
+  .opt.sel .lt { background: var(--green); color: #fff; }
   .opts.tf { grid-template-columns: 1fr 1fr; }
-  .opts.tf .btn { justify-content: center; font-size: 20px; font-weight: 700; }
+  .opts.tf .opt { flex-direction: column; justify-content: center; padding: 22px 12px; font-weight: 800; font-size: 18px; gap: 8px; }
+  .opts.tf .opt .lt { width: 52px; height: 52px; border-radius: 50%; font-size: 26px; }
 
-  .result { text-align: center; }
-  .result .big { font-size: 72px; font-weight: 800; color: var(--brand); line-height: 1.1; }
-  .result dl { display: grid; grid-template-columns: auto auto; gap: 4px 16px; justify-content: center; margin: 16px 0 0; }
-  .result dt { color: var(--muted); text-align: right; }
-  .result dd { margin: 0; text-align: left; font-weight: 700; }
-  [hidden] { display: none !important; }
+  /* 結果 */
+  .result { text-align: center; padding-top: 32px; }
+  .ring { position: relative; width: 190px; height: 190px; margin: 0 auto 6px; }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: 14; }
+  .ring .bg { stroke: #e6ecf0; }
+  .ring .fg { stroke: url(#rg); stroke-linecap: round; transition: stroke-dashoffset 1.2s cubic-bezier(.2, .8, .2, 1); }
+  .ring .val { position: absolute; inset: 0; display: grid; place-content: center; }
+  .ring .val b { font-size: 56px; font-weight: 900; color: var(--navy); line-height: 1; }
+  .ring .val span { color: var(--muted); font-size: 14px; font-weight: 700; }
+  .result h2 { justify-content: center; }
+  .result h2::before { display: none; }
+  .kv { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 20px; }
+  .kv div { background: #f4f8fa; border-radius: 12px; padding: 12px 6px; }
+  .kv span { display: block; font-size: 12px; color: var(--muted); font-weight: 700; }
+  .kv b { font-size: 18px; color: var(--navy); }
+  @media (max-width: 480px) { .kv { grid-template-columns: 1fr 1fr; } }
+  .thanks { margin: 18px 0 0; color: var(--muted); font-size: 14px; }
+
+  /* 浮動視窗 */
+  .overlay {
+    position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px;
+    background: rgba(8, 29, 41, .72); backdrop-filter: blur(8px);
+    animation: fade .25s ease;
+  }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes pop { from { opacity: 0; transform: translateY(12px) scale(.97); } }
+  .modal {
+    width: min(440px, 100%); background: #fff; border-radius: 24px; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, .35);
+    animation: pop .35s cubic-bezier(.2, .8, .2, 1);
+  }
+  .modal .logo { padding: 26px 24px 18px; display: flex; justify-content: center; }
+  .modal .logo img { height: 46px; }
+  .modal .band {
+    position: relative; overflow: hidden; color: #fff; text-align: center; padding: 22px 24px;
+    background: linear-gradient(135deg, var(--navy), var(--navy-2));
+  }
+  .modal .band::after { content: ""; position: absolute; right: -30px; top: -40px; width: 90px; height: 200px; background: rgba(34, 176, 75, .5); transform: skewX(-28deg); }
+  .modal .band h3 { position: relative; margin: 0; font-size: 24px; font-weight: 800; line-height: 1.2; }
+  .modal .band p { position: relative; margin: 6px 0 0; opacity: .8; font-size: 14px; }
+  .modal .body { padding: 22px 24px 26px; }
+  .modal .ask { text-align: center; color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+  .langs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .langs button {
+    cursor: pointer; border: 1.5px solid var(--line); background: #f8fafb; border-radius: 16px; padding: 18px 10px;
+    display: grid; gap: 2px; justify-items: center; transition: all .15s;
+  }
+  .langs button:hover { border-color: var(--green); background: var(--green-soft); transform: translateY(-2px); }
+  .langs b { font-size: 22px; color: var(--navy); }
+  .langs small { color: var(--muted); font-size: 13px; }
+
+  .cd { text-align: center; color: #fff; }
+  .cd img { height: 40px; background: #fff; padding: 8px 14px; border-radius: 12px; }
+  .cd .n { position: relative; width: 170px; height: 170px; margin: 26px auto; display: grid; place-items: center; font-size: 84px; font-weight: 900; }
+  .cd .n svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .cd .n circle { fill: none; stroke-width: 8; }
+  .cd .n .bg { stroke: rgba(255, 255, 255, .12); }
+  .cd .n .fg { stroke: var(--green); stroke-linecap: round; stroke-dasharray: 490; transition: stroke-dashoffset 1s linear; }
+  .cd p { margin: 0; opacity: .85; }
+  .cd h3 { margin: 0 0 4px; font-size: 22px; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <span class="tag" id="monthTag">12 月 HSE 主題</span>
-    <h1>高架作業安全 有獎徵答</h1>
-  </header>
 
+<!-- 語言選擇 -->
+<div class="overlay" id="langModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="logo"><img src="assets/nmdc-logo.jpeg" alt="NMDC Energy"></div>
+    <div class="band">
+      <h3 id="mTitle">HSE Engagement<br>Prize Quiz</h3>
+      <p>HSE 每月有獎徵答</p>
+    </div>
+    <div class="body">
+      <p class="ask">請選擇語言 · Please select your language</p>
+      <div class="langs">
+        <button type="button" data-lang="zh"><b>中文</b><small>繁體中文</small></button>
+        <button type="button" data-lang="en"><b>English</b><small>英文</small></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 倒數 -->
+<div class="overlay" id="countdown" hidden>
+  <div class="cd">
+    <img src="assets/nmdc-logo.jpeg" alt="NMDC Energy">
+    <div class="n">
+      <svg viewBox="0 0 170 170"><circle class="bg" cx="85" cy="85" r="78"/><circle class="fg" id="cdRing" cx="85" cy="85" r="78"/></svg>
+      <span id="cdNum">5</span>
+    </div>
+    <h3 data-t="cdTitle"></h3>
+    <p data-t="cdSub"></p>
+  </div>
+</div>
+
+<div class="topbar">
+  <div class="in">
+    <img src="assets/nmdc-logo.jpeg" alt="NMDC Energy">
+    <span class="sep"></span>
+    <span class="name">HSE Engagement Prize Quiz</span>
+    <div class="lang">
+      <button type="button" data-lang="zh">中</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+  </div>
+</div>
+
+<div class="hero">
+  <div class="in">
+    <span class="chip"><i></i><span data-t="month"></span></span>
+    <h1>HSE Engagement <em>Prize Quiz</em></h1>
+    <p data-t="heroSub"></p>
+    <div class="steps" id="steps">
+      <span><b>1</b><span data-t="s1"></span></span>
+      <span><b>2</b><span data-t="s2"></span></span>
+      <span><b>3</b><span data-t="s3"></span></span>
+      <span><b>4</b><span data-t="s4"></span></span>
+    </div>
+  </div>
+</div>
+
+<div class="main">
   <!-- 1. 首頁 -->
   <section id="pHome">
     <div class="card">
-      <h2>活動規則</h2>
+      <h2 data-t="rulesTitle"></h2>
+      <div class="stats">
+        <div class="stat g"><div class="k" data-t="stPrize"></div><div class="v" data-h="stPrizeV"></div></div>
+        <div class="stat"><div class="k" data-t="stSeats"></div><div class="v" data-h="stSeatsV"></div></div>
+        <div class="stat"><div class="k" data-t="stTime"></div><div class="v" data-h="stTimeV"></div></div>
+      </div>
       <ol class="rules">
-        <li>本月 HSE 主題為<b>高架作業</b>，之後每月皆會有有獎徵答活動。</li>
-        <li>獎勵為 <b>500 元悠遊卡</b>，台北辦公室 <b>5</b> 位名額，台中辦公室 <b>10</b> 位名額。</li>
-        <li>請仔細把影片看完，題目及觀念都是從影片出。</li>
-        <li>作答機會<b>只有一次</b>，但影片可以重複觀看直到熟悉。</li>
-        <li>共 10 題，每題 10 分，答對得分，答錯不倒扣。</li>
-        <li>作答時間獎勵：10 題<b>在 30 秒內答完不扣分</b>，超過 30 秒後每 5 秒扣 2 分。</li>
+        <li data-h="r1"></li>
+        <li data-h="r2"></li>
+        <li data-h="r3"></li>
+        <li data-h="r4"></li>
+        <li data-h="r5"></li>
+        <li data-h="r6"></li>
       </ol>
 
-      <label class="f" for="name">姓名</label>
-      <input type="text" id="name" maxlength="30" autocomplete="name" placeholder="請輸入中文全名">
+      <label class="fl" for="name" data-t="nameLabel"></label>
+      <input class="input" type="text" id="name" maxlength="30" autocomplete="name" data-tph="namePh">
 
-      <label class="f">辦公室</label>
-      <div class="seg" id="office">
-        <button type="button" class="btn" data-v="台北">台北辦公室</button>
-        <button type="button" class="btn" data-v="台中">台中辦公室</button>
+      <span class="fl" data-t="officeLabel"></span>
+      <div class="offices" id="office">
+        <button type="button" class="office" data-v="台北">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/></svg></span>
+          <span><b data-t="tp"></b><small data-t="tpSeats"></small></span>
+        </button>
+        <button type="button" class="office" data-v="台中">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/></svg></span>
+          <span><b data-t="tc"></b><small data-t="tcSeats"></small></span>
+        </button>
       </div>
 
-      <button type="button" class="btn primary" id="agree">我已了解規則</button>
+      <button type="button" class="btn primary" id="agree">
+        <span data-t="agree"></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
       <div class="msg" id="homeMsg"></div>
     </div>
 
     <div class="card">
-      <h2>目前答題狀況</h2>
-      <div class="board">
-        <div><h3>台北辦公室 <small>前 5 名獲獎</small></h3><div id="boardTP"></div></div>
-        <div><h3>台中辦公室 <small>前 10 名獲獎</small></h3><div id="boardTC"></div></div>
+      <h2 data-t="boardTitle"></h2>
+      <div class="tabs" id="boardTabs">
+        <button type="button" data-o="台北" class="on"><span data-t="tp"></span> <small id="cntTP"></small></button>
+        <button type="button" data-o="台中"><span data-t="tc"></span> <small id="cntTC"></small></button>
       </div>
-      <p class="note">依分數高低排序，同分時用時較短者在前。虛線以上為目前的獲獎名額。</p>
+      <div class="lb" id="board"></div>
+      <p class="note" data-t="boardNote"></p>
     </div>
   </section>
 
   <!-- 2. 影片頁 -->
   <section id="pVideo" hidden>
     <div class="card">
-      <h2>請先觀看影片</h2>
+      <h2 data-t="videoTitle"></h2>
       <div class="video"><div id="player"></div></div>
       <div class="watch">
-        <div class="bar"><i id="watchBar"></i></div>
-        <p id="watchText">影片看完後即可開始作答，影片可重複觀看。</p>
+        <div class="pct" id="watchPct">0%</div>
+        <div class="grow">
+          <div class="bar"><i id="watchBar"></i></div>
+          <p id="watchText"></p>
+        </div>
       </div>
-      <button type="button" class="btn primary" id="startQuiz" disabled>開始作答（按下後開始計時）</button>
+      <button type="button" class="btn primary" id="startQuiz" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>
+        <span data-t="startQuiz"></span>
+      </button>
       <div class="msg" id="videoMsg"></div>
     </div>
   </section>
@@ -168,14 +410,18 @@
   <!-- 3. 答題頁 -->
   <section id="pQuiz" hidden>
     <div class="card">
-      <div class="qhead">
-        <span class="qno" id="qNo"></span>
-        <span class="timer" id="timer">0.0 秒</span>
+      <div class="qtop">
+        <div class="dots" id="dots"></div>
+        <span class="timer" id="timer">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4M9 2h6"/></svg>
+          <span id="timerVal">0.0s</span>
+        </span>
       </div>
-      <div class="bar"><i id="qBar"></i></div>
+      <div class="tsub" id="tsub"></div>
+      <div class="qmeta"><span class="qno" id="qNo"></span><span class="qtype" id="qType"></span></div>
       <div class="qtext" id="qText"></div>
       <div class="opts" id="qOpts"></div>
-      <button type="button" class="btn primary" id="next" disabled>下一題</button>
+      <button type="button" class="btn dark" id="next" disabled></button>
       <div class="msg" id="quizMsg"></div>
     </div>
   </section>
@@ -183,24 +429,25 @@
   <!-- 4. 結果頁 -->
   <section id="pResult" hidden>
     <div class="card result">
-      <h2>作答完成！</h2>
-      <div class="big" id="rScore"></div>
-      <div>分</div>
-      <dl>
-        <dt>答對</dt><dd id="rCorrect"></dd>
-        <dt>原始分數</dt><dd id="rRaw"></dd>
-        <dt>作答用時</dt><dd id="rTime"></dd>
-        <dt>時間扣分</dt><dd id="rDeduct"></dd>
-      </dl>
-      <button type="button" class="btn primary" id="toHome">回首頁看答題狀況</button>
+      <div class="ring">
+        <svg viewBox="0 0 190 190">
+          <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22b04b"/><stop offset="1" stop-color="#12405a"/></linearGradient></defs>
+          <circle class="bg" cx="95" cy="95" r="80"/>
+          <circle class="fg" id="ringFg" cx="95" cy="95" r="80" stroke-dasharray="502.65" stroke-dashoffset="502.65"/>
+        </svg>
+        <div class="val"><b id="rScore">0</b><span data-t="pts"></span></div>
+      </div>
+      <h2 data-t="doneTitle"></h2>
+      <div class="kv">
+        <div><span data-t="kCorrect"></span><b id="rCorrect"></b></div>
+        <div><span data-t="kRaw"></span><b id="rRaw"></b></div>
+        <div><span data-t="kTime"></span><b id="rTime"></b></div>
+        <div><span data-t="kDeduct"></span><b id="rDeduct"></b></div>
+      </div>
+      <p class="thanks" data-t="thanks"></p>
+      <button type="button" class="btn dark" id="toHome" data-t="toHome"></button>
     </div>
   </section>
-</div>
-
-<div class="overlay" id="countdown" hidden>
-  <div>即將進入影片</div>
-  <div class="n" id="cdNum">5</div>
-  <div>請仔細觀看，題目都從影片出</div>
 </div>
 
 <script>
@@ -211,29 +458,174 @@ const FREE_SEC = 30, STEP_SEC = 5, STEP_PTS = 2;
 const PRIZES = { '台北': 5, '台中': 10 };
 const WATCH_REQUIRED = 0.9;    // 至少看過 90% 的片段才能作答
 
+// ====== 文字（中 / 英）======
+const T = {
+  zh: {
+    month: '12 月主題 · 高架作業',
+    heroSub: '看影片、答題目，贏 500 元悠遊卡！',
+    s1: '填寫資料', s2: '觀看影片', s3: '開始作答', s4: '查看成績',
+    rulesTitle: '活動規則',
+    stPrize: '獎品', stPrizeV: '$500 <small>悠遊卡</small>',
+    stSeats: '名額', stSeatsV: '15 <small>位</small>',
+    stTime: '不扣分時間', stTimeV: '30 <small>秒內</small>',
+    r1: '本月 HSE 主題為<b>高架作業</b>，之後每月皆會有有獎徵答活動。',
+    r2: '獎勵為 <b>500 元悠遊卡</b>，台北辦公室 <b>5</b> 位名額，台中辦公室 <b>10</b> 位名額。',
+    r3: '請仔細把影片看完，題目及觀念都是從影片出。',
+    r4: '作答機會<b>只有一次</b>，但影片可以重複觀看直到熟悉。',
+    r5: '共 10 題，每題 <b>10 分</b>，答對得分，答錯不倒扣。',
+    r6: '作答時間獎勵：10 題在 <b>30 秒內</b>答完不扣分，超過 30 秒後每 5 秒扣 2 分。',
+    nameLabel: '姓名', namePh: '請輸入中文全名',
+    officeLabel: '辦公室',
+    tp: '台北辦公室', tc: '台中辦公室', tpSeats: '5 位獲獎名額', tcSeats: '10 位獲獎名額',
+    agree: '我已了解規則',
+    boardTitle: '目前答題狀況',
+    boardNote: '依分數高低排序，同分時用時較短者在前。虛線以上為目前的獲獎名額。',
+    people: n => `${n} 人`,
+    empty: '目前還沒有人作答，搶頭香吧！',
+    prizeLine: '獲獎線',
+    pts: '分',
+    errName: '請填寫姓名', errOffice: '請選擇辦公室', errNet: '連線失敗，請再試一次', errSetup: '系統尚未設定完成，請稍後再試',
+    checking: '確認中…',
+    already: (n, o, s) => `${n}（${o}）已經作答過了，得分 ${s} 分。每人只有一次作答機會喔！`,
+    alreadyShort: '你已經作答過了，每人只有一次作答機會。',
+    errPrefix: '發生錯誤：',
+    cdTitle: '即將進入影片', cdSub: '請仔細觀看，題目都從影片出',
+    videoTitle: '請先觀看影片',
+    watchNeed: '影片看完後即可開始作答（快轉跳過的片段不計）',
+    watchOk: '已看完影片！可以開始作答，影片仍可重複觀看。',
+    watchFallback: s => `請觀看影片，${s} 秒後可開始作答`,
+    startQuiz: '開始作答（按下後開始計時）',
+    preparing: '準備題目中…',
+    qNo: (i, n) => `第 ${i} / ${n} 題`,
+    choice: '選擇題', tf: '是非題', tTrue: '對', tFalse: '錯',
+    next: '下一題', submit: '送出答案', resubmit: '重新送出',
+    freeLeft: s => `剩 ${s} 秒不扣分`,
+    deduct: p => `時間扣分 −${p} 分`,
+    calc: '計算分數中…', errResubmit: '連線失敗，請按「重新送出」',
+    doneTitle: '作答完成！',
+    kCorrect: '答對', kRaw: '原始分數', kTime: '作答用時', kDeduct: '時間扣分',
+    correctV: (c, n) => `${c} / ${n}`,
+    noDeduct: '不扣分',
+    thanks: '答案將於活動結束後以 Email 公布，感謝參與！',
+    toHome: '回首頁看答題狀況',
+  },
+  en: {
+    month: 'December Topic · Work at Height',
+    heroSub: 'Watch the video, answer the quiz, win a NT$500 EasyCard!',
+    s1: 'Register', s2: 'Watch', s3: 'Quiz', s4: 'Result',
+    rulesTitle: 'Rules',
+    stPrize: 'Prize', stPrizeV: '$500 <small>EasyCard</small>',
+    stSeats: 'Winners', stSeatsV: '15 <small>total</small>',
+    stTime: 'No-penalty time', stTimeV: '30 <small>sec</small>',
+    r1: 'This month\'s HSE topic is <b>Work at Height</b>. A prize quiz will be held every month.',
+    r2: 'Prize: <b>NT$500 EasyCard</b> — <b>5</b> winners at the Taipei office and <b>10</b> at the Taichung office.',
+    r3: 'Watch the whole video carefully — all questions and concepts come from it.',
+    r4: 'You have <b>only ONE attempt</b>, but you may rewatch the video as many times as you like.',
+    r5: '10 questions, <b>10 points</b> each. No penalty for wrong answers.',
+    r6: 'Time bonus: finish all 10 questions within <b>30 seconds</b> with no deduction; after 30 s, 2 points are deducted every 5 s.',
+    nameLabel: 'Name', namePh: 'Your full name (as used in the company)',
+    officeLabel: 'Office',
+    tp: 'Taipei Office', tc: 'Taichung Office', tpSeats: '5 winners', tcSeats: '10 winners',
+    agree: 'I understand the rules',
+    boardTitle: 'Leaderboard',
+    boardNote: 'Ranked by score; ties are broken by shorter time. Those above the dashed line are currently in the prize zone.',
+    people: n => `${n}`,
+    empty: 'No one has answered yet — be the first!',
+    prizeLine: 'PRIZE LINE',
+    pts: 'pts',
+    errName: 'Please enter your name', errOffice: 'Please select your office', errNet: 'Connection failed, please try again', errSetup: 'System not ready yet, please try later',
+    checking: 'Checking…',
+    already: (n, o, s) => `${n} (${o === '台北' ? 'Taipei' : 'Taichung'}) has already answered with ${s} pts. Only one attempt per person!`,
+    alreadyShort: 'You have already answered. Only one attempt per person.',
+    errPrefix: 'Error: ',
+    cdTitle: 'Video starting soon', cdSub: 'Watch carefully — all questions come from the video',
+    videoTitle: 'Watch the video first',
+    watchNeed: 'Finish the video to unlock the quiz (skipped parts don\'t count)',
+    watchOk: 'Video completed! You can start the quiz — rewatching is still allowed.',
+    watchFallback: s => `Please watch the video. Quiz unlocks in ${s} s`,
+    startQuiz: 'Start quiz (timer starts)',
+    preparing: 'Preparing questions…',
+    qNo: (i, n) => `Question ${i} / ${n}`,
+    choice: 'Multiple choice', tf: 'True / False', tTrue: 'True', tFalse: 'False',
+    next: 'Next', submit: 'Submit', resubmit: 'Submit again',
+    freeLeft: s => `${s}s left with no deduction`,
+    deduct: p => `Time deduction −${p} pts`,
+    calc: 'Calculating your score…', errResubmit: 'Connection failed, please tap "Submit again"',
+    doneTitle: 'Quiz completed!',
+    kCorrect: 'Correct', kRaw: 'Raw score', kTime: 'Time used', kDeduct: 'Deduction',
+    correctV: (c, n) => `${c} / ${n}`,
+    noDeduct: 'None',
+    thanks: 'Answers will be announced by email after the event. Thanks for joining!',
+    toHome: 'Back to leaderboard',
+  },
+};
+
 // 答案只在後端
 const QUESTIONS = [
-  { q: '使用梯子時，影片要求身體應保持幾點接觸？', o: ['一點', '兩點', '三點', '四點'] },
-  { q: '下列何者「不屬於」影片列出的高處作業常見事故原因？', o: ['未受過訓練的勞工', '缺乏規劃', '安全帶狀況不良', '作業人員經驗太豐富'] },
-  { q: '依影片所述，下列哪一種墜落「不會」造成傷害？', o: ['從施工架上摔落', '從梯子上摔落', '只有幾公分高的墜落', '以上皆可能造成傷害'] },
-  { tf: true, q: '環保人員上煙道採樣平台執行排放檢測時，因為只是短時間採樣、很快就下來，可以不必扣安全帶。' },
-  { q: '影片建議，安全帶應該在什麼時候檢查？', o: ['每年定期檢查一次即可', '每次使用前', '發現損壞時再檢查', '由主管決定'] },
-  { q: '使用安全帶時，錨定點應該設在哪裡比較安全？', o: ['腳邊', '腰部以下', '頭頂上方', '哪裡方便就扣哪裡'] },
-  { q: '影片最後提醒，從事高處作業的人都必須先做到什麼？', o: ['購買保險', '受過訓練', '自備工具', '兩人以上同行'] },
-  { tf: true, q: '到廢水處理場巡檢時，若現場有開挖區或池體開口，應設置堅固的護欄，並標示作業區域提醒他人。' },
-  { q: '下列哪一項是影片中提到的正確做法？', o: ['為了趕工，可以使用臨時拼湊的施工架', '可以從施工架上把工具丟給下方同事', '在高處作業時，應保持工作區域整潔', '梯子不夠高時，可以墊在箱子上'] },
-  { q: '為了避免物品從高處掉落傷到下方人員，影片建議在上層設置什麼？', o: ['安全網或圍欄', '警示燈', '灑水設備', '監視器'] },
+  { zh: '使用梯子時，影片要求身體應保持幾點接觸？', en: 'When using a ladder, how many points of contact does the video say you should keep?',
+    o: { zh: ['一點', '兩點', '三點', '四點'], en: ['One', 'Two', 'Three', 'Four'] } },
+  { zh: '下列何者「不屬於」影片列出的高處作業常見事故原因？', en: 'Which of the following is NOT listed in the video as a common cause of accidents when working at height?',
+    o: { zh: ['未受過訓練的勞工', '缺乏規劃', '安全帶狀況不良', '作業人員經驗太豐富'], en: ['An untrained worker', 'Lack of planning', 'A harness in poor condition', 'A worker who is too experienced'] } },
+  { zh: '依影片所述，下列哪一種墜落「不會」造成傷害？', en: 'According to the video, which kind of fall will NOT cause an injury?',
+    o: { zh: ['從施工架上摔落', '從梯子上摔落', '只有幾公分高的墜落', '以上皆可能造成傷害'], en: ['A fall from scaffolding', 'A fall from a ladder', 'A fall from just a few inches', 'Any of the above can cause an injury'] } },
+  { tf: true, zh: '環保人員上煙道採樣平台執行排放檢測時，因為只是短時間採樣、很快就下來，可以不必扣安全帶。',
+    en: 'When environmental staff climb a stack sampling platform for emission testing, they don\'t need to clip on a harness because the sampling only takes a short time.' },
+  { zh: '影片建議，安全帶應該在什麼時候檢查？', en: 'According to the video, when should a harness be checked?',
+    o: { zh: ['每年定期檢查一次即可', '每次使用前', '發現損壞時再檢查', '由主管決定'], en: ['Once a year is enough', 'Before each use', 'Only when damage is found', 'Whenever the supervisor decides'] } },
+  { zh: '使用安全帶時，錨定點應該設在哪裡比較安全？', en: 'When using a harness, where is the safest place for the anchor point?',
+    o: { zh: ['腳邊', '腰部以下', '頭頂上方', '哪裡方便就扣哪裡'], en: ['At your feet', 'Below your waist', 'Above your head', 'Wherever is convenient'] } },
+  { zh: '影片最後提醒，從事高處作業的人都必須先做到什麼？', en: 'At the end, the video reminds us that anyone working at height must first…',
+    o: { zh: ['購買保險', '受過訓練', '自備工具', '兩人以上同行'], en: ['Buy insurance', 'Be trained', 'Bring their own tools', 'Work in pairs'] } },
+  { tf: true, zh: '到廢水處理場巡檢時，若現場有開挖區或池體開口，應設置堅固的護欄，並標示作業區域提醒他人。',
+    en: 'During an inspection at a wastewater treatment plant, if there are excavations or tank openings, strong guardrails should be installed and the work area marked to warn others.' },
+  { zh: '下列哪一項是影片中提到的正確做法？', en: 'Which of the following is a correct practice mentioned in the video?',
+    o: { zh: ['為了趕工，可以使用臨時拼湊的施工架', '可以從施工架上把工具丟給下方同事', '在高處作業時，應保持工作區域整潔', '梯子不夠高時，可以墊在箱子上'],
+         en: ['Use improvised scaffolding to save time', 'Throw tools down from the scaffolding to co-workers', 'Keep the work area neat when working at height', 'Stand the ladder on a box if it isn\'t tall enough'] } },
+  { zh: '為了避免物品從高處掉落傷到下方人員，影片建議在上層設置什麼？', en: 'To stop objects from falling onto people below, what does the video recommend installing on the upper level?',
+    o: { zh: ['安全網或圍欄', '警示燈', '灑水設備', '監視器'], en: ['Nets or fences', 'Warning lights', 'Sprinklers', 'CCTV cameras'] } },
 ];
 
 // ====== 共用 ======
 const $ = id => document.getElementById(id);
-const state = { name: '', office: '', answers: [], qi: 0, t0: 0, tick: null };
+const state = { lang: 'zh', page: 'pHome', name: '', office: '', answers: [], qi: 0, t0: 0, tick: null, boardTab: '台北', board: [] };
+const t = (k, ...a) => { const v = T[state.lang][k]; return typeof v === 'function' ? v(...a) : v; };
+const msgs = {}; // 各訊息框目前的 key，切換語言時重繪
+
+function applyLang() {
+  document.documentElement.lang = state.lang === 'zh' ? 'zh-Hant' : 'en';
+  document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
+  document.querySelectorAll('[data-h]').forEach(el => el.innerHTML = t(el.dataset.h)); // 只用於上方固定文字
+  document.querySelectorAll('[data-tph]').forEach(el => el.placeholder = t(el.dataset.tph));
+  document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === state.lang));
+  for (const id in msgs) renderMsg(id);
+  renderBoard();
+  if (state.page === 'pQuiz') renderQ();
+  if (state.page === 'pVideo') updateWatch();
+  tickTimer();
+}
+function setLang(l) {
+  state.lang = l;
+  try { localStorage.setItem('hseq-lang', l); } catch (e) {}
+  applyLang();
+}
+document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { setLang(b.dataset.lang); $('langModal').hidden = true; });
 
 function show(page) {
-  for (const id of ['pHome', 'pVideo', 'pQuiz', 'pResult']) $(id).hidden = id !== page;
+  state.page = page;
+  const order = ['pHome', 'pVideo', 'pQuiz', 'pResult'];
+  for (const id of order) $(id).hidden = id !== page;
+  const idx = order.indexOf(page);
+  [...$('steps').children].forEach((s, i) => { s.classList.toggle('on', i === idx); s.classList.toggle('done', i < idx); });
   window.scrollTo(0, 0);
 }
-function setMsg(el, text, err) { el.textContent = text || ''; el.classList.toggle('err', !!err); }
+// 訊息：key 為 T 的鍵，args 為參數；err 為錯誤樣式
+function setMsg(id, key, err, ...args) { msgs[id] = key ? { key, err, args } : null; renderMsg(id); }
+function renderMsg(id) {
+  const m = msgs[id], el = $(id);
+  el.textContent = m ? (m.raw != null ? m.raw : t(m.key, ...m.args)) : '';
+  el.classList.toggle('err', !!(m && m.err));
+}
+function setRawMsg(id, text) { msgs[id] = { raw: text, err: true }; renderMsg(id); }
 
 async function apiGet(params) {
   const r = await fetch(API_URL + '?' + new URLSearchParams(params));
@@ -243,82 +635,105 @@ async function apiPost(body) {
   const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
   return r.json();
 }
-function fmtSec(s) { return Number(s).toFixed(1) + ' 秒'; }
 
 // ====== 首頁 ======
-try { $('name').value = localStorage.getItem('hseq-name') || ''; } catch (e) {}
-document.querySelectorAll('#office .btn').forEach(b => b.onclick = () => {
+try {
+  $('name').value = localStorage.getItem('hseq-name') || '';
+  const l = localStorage.getItem('hseq-lang');
+  if (l === 'en' || l === 'zh') state.lang = l;
+} catch (e) {}
+document.querySelectorAll('#office .office').forEach(b => b.onclick = () => {
   state.office = b.dataset.v;
-  document.querySelectorAll('#office .btn').forEach(x => x.classList.toggle('sel', x === b));
+  document.querySelectorAll('#office .office').forEach(x => x.classList.toggle('sel', x === b));
 });
 
 $('agree').onclick = async () => {
   const name = $('name').value.replace(/\s+/g, ' ').trim();
-  const msg = $('homeMsg');
-  if (!name) return setMsg(msg, '請填寫姓名', true);
-  if (!state.office) return setMsg(msg, '請選擇辦公室', true);
-  if (!API_URL) return setMsg(msg, '系統尚未設定完成，請稍後再試', true);
+  if (!name) return setMsg('homeMsg', 'errName', true);
+  if (!state.office) return setMsg('homeMsg', 'errOffice', true);
+  if (!API_URL) return setMsg('homeMsg', 'errSetup', true);
   state.name = name;
   try { localStorage.setItem('hseq-name', name); } catch (e) {}
 
   $('agree').disabled = true;
-  setMsg(msg, '確認中…');
+  setMsg('homeMsg', 'checking');
   try {
     const r = await apiGet({ action: 'check', name, office: state.office });
     if (!r.ok) throw new Error(r.error);
-    if (r.done) { setMsg(msg, `${name}（${state.office}）已經作答過了，得分 ${r.score} 分。每人只有一次作答機會喔！`, true); return; }
+    if (r.done) return setMsg('homeMsg', 'already', true, name, state.office, r.score);
   } catch (e) {
-    setMsg(msg, '連線失敗，請再試一次', true); return;
+    return setMsg('homeMsg', 'errNet', true);
   } finally {
     $('agree').disabled = false;
   }
-  setMsg(msg, '');
+  setMsg('homeMsg', null);
   countdown();
 };
 
 function countdown() {
   let n = 5;
+  const ring = $('cdRing'), C = 490;
+  ring.style.transition = 'none';
+  ring.style.strokeDashoffset = 0;
   $('cdNum').textContent = n;
   $('countdown').hidden = false;
-  const t = setInterval(() => {
+  requestAnimationFrame(() => { ring.style.transition = ''; });
+  const step = () => {
     n--;
+    ring.style.strokeDashoffset = C * (5 - n) / 5;
     if (n > 0) { $('cdNum').textContent = n; return; }
-    clearInterval(t);
-    $('countdown').hidden = true;
-    show('pVideo');
-    initPlayer();
-  }, 1000);
+    clearInterval(timer);
+    setTimeout(() => {
+      $('countdown').hidden = true;
+      show('pVideo');
+      updateWatch();
+      initPlayer();
+    }, 400);
+  };
+  const timer = setInterval(step, 1000);
 }
 
-function renderBoard(list) {
-  for (const [office, el] of [['台北', $('boardTP')], ['台中', $('boardTC')]]) {
-    const rows = list.filter(r => r.office === office);
-    el.textContent = '';
-    if (!rows.length) { const p = document.createElement('div'); p.className = 'empty'; p.textContent = '目前還沒有人作答'; el.append(p); continue; }
-    const table = document.createElement('table');
-    rows.forEach((r, i) => {
-      const tr = table.insertRow();
-      if (i < PRIZES[office]) tr.className = 'win';
-      if (i === PRIZES[office] - 1 && rows.length > PRIZES[office]) tr.classList.add('cut');
-      const cells = [[i + 1, 'r'], [r.name, ''], [Number(r.elapsed).toFixed(1) + 's', 't'], [r.score + ' 分', 's']];
-      for (const [v, c] of cells) { const td = tr.insertCell(); td.textContent = v; if (c) td.className = c; }
-    });
-    el.append(table);
+function renderBoard() {
+  const list = state.board, office = state.boardTab, el = $('board');
+  const count = o => list.filter(r => r.office === o).length;
+  $('cntTP').textContent = '(' + t('people', count('台北')) + ')';
+  $('cntTC').textContent = '(' + t('people', count('台中')) + ')';
+  document.querySelectorAll('#boardTabs button').forEach(b => b.classList.toggle('on', b.dataset.o === office));
+  const rows = list.filter(r => r.office === office);
+  el.textContent = '';
+  if (!rows.length) {
+    el.innerHTML = '<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg><span></span></div>';
+    el.querySelector('span').textContent = t('empty');
+    return;
   }
+  rows.forEach((r, i) => {
+    const row = document.createElement('div');
+    row.className = 'row' + (i < PRIZES[office] ? ' win' : '');
+    const rk = document.createElement('span');
+    rk.className = 'rk' + (i < 3 ? ' m' + (i + 1) : '');
+    rk.textContent = i + 1;
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = r.name;
+    const tm = document.createElement('span'); tm.className = 'tm'; tm.textContent = Number(r.elapsed).toFixed(1) + 's';
+    const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = r.score;
+    const u = document.createElement('small'); u.textContent = t('pts'); sc.append(u);
+    row.append(rk, nm, tm, sc);
+    el.append(row);
+    if (i === PRIZES[office] - 1 && rows.length > PRIZES[office]) {
+      const c = document.createElement('div'); c.className = 'cutline'; c.textContent = t('prizeLine'); el.append(c);
+    }
+  });
 }
+document.querySelectorAll('#boardTabs button').forEach(b => b.onclick = () => { state.boardTab = b.dataset.o; renderBoard(); });
 async function loadBoard() {
-  if (!API_URL) { renderBoard([]); return; }
+  if (!API_URL) return;
   try {
     const r = await apiGet({ action: 'board' });
-    if (r.ok) renderBoard(r.list);
-  } catch (e) {
-    $('boardTP').textContent = '排行榜載入失敗';
-  }
+    if (r.ok) { state.board = r.list; renderBoard(); }
+  } catch (e) {}
 }
-loadBoard();
 
 // ====== 影片頁 ======
-let player = null, watched = new Set(), duration = 0, lastT = 0, ended = false, watchTimer = null;
+let player = null, watched = new Set(), duration = 0, lastT = 0, ended = false, watchTimer = null, fbLeft = null;
 
 function initPlayer() {
   if (player) return;
@@ -343,10 +758,10 @@ function makePlayer() {
   watchTimer = setInterval(() => {
     if (!player.getPlayerState || player.getPlayerState() !== YT.PlayerState.PLAYING) { lastT = player.getCurrentTime ? player.getCurrentTime() : 0; return; }
     if (!duration) duration = player.getDuration() || 0;
-    const t = player.getCurrentTime();
+    const now = player.getCurrentTime();
     // 只計入正常播放的片段（快轉跳過的不算）
-    if (t > lastT && t - lastT <= 2.5) for (let s = Math.floor(lastT); s <= Math.floor(t); s++) watched.add(s);
-    lastT = t;
+    if (now > lastT && now - lastT <= 2.5) for (let s = Math.floor(lastT); s <= Math.floor(now); s++) watched.add(s);
+    lastT = now;
     updateWatch();
   }, 500);
 }
@@ -358,39 +773,40 @@ function fallbackPlayer() {
   f.src = `https://www.youtube.com/embed/${VIDEO_ID}?rel=0&playsinline=1`;
   f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
   $('player').replaceWith(f);
-  let left = 270;
-  const t = setInterval(() => {
-    left--;
-    $('watchText').textContent = left > 0 ? `請觀看影片，${left} 秒後可開始作答。` : '可以開始作答了！影片仍可重複觀看。';
-    $('watchBar').style.width = Math.min(100, (270 - left) / 270 * 100) + '%';
-    if (left <= 0) { clearInterval(t); $('startQuiz').disabled = false; }
+  const total = 270;
+  fbLeft = total;
+  const timer = setInterval(() => {
+    fbLeft--;
+    if (fbLeft <= 0) { clearInterval(timer); fbLeft = 0; }
+    updateWatch();
   }, 1000);
 }
 function updateWatch() {
-  const total = Math.max(1, Math.floor(duration));
-  const pct = Math.min(1, watched.size / total);
+  let pct, ok;
+  if (fbLeft != null) { pct = (270 - fbLeft) / 270; ok = fbLeft <= 0; }
+  else { pct = Math.min(1, watched.size / Math.max(1, Math.floor(duration || 1))); if (!duration) pct = 0; ok = pct >= WATCH_REQUIRED && ended; }
+  if (ok) pct = Math.max(pct, 1);
   $('watchBar').style.width = (pct * 100).toFixed(0) + '%';
-  const ok = pct >= WATCH_REQUIRED && ended;
-  $('startQuiz').disabled = !ok;
-  $('watchText').textContent = ok
-    ? '已看完影片，可以開始作答了！影片仍可重複觀看。'
-    : `已觀看 ${(pct * 100).toFixed(0)}%，影片看完後即可開始作答（不能快轉跳過）。`;
+  $('watchPct').textContent = (pct * 100).toFixed(0) + '%';
+  $('startQuiz').disabled = !ok || state.starting;
+  $('watchText').textContent = ok ? t('watchOk') : fbLeft != null ? t('watchFallback', fbLeft) : t('watchNeed');
 }
 
 $('startQuiz').onclick = async () => {
-  const btn = $('startQuiz'), msg = $('videoMsg');
-  btn.disabled = true;
-  setMsg(msg, '準備題目中…');
+  state.starting = true;
+  $('startQuiz').disabled = true;
+  setMsg('videoMsg', 'preparing');
   try {
     const r = await apiPost({ action: 'start', name: state.name, office: state.office });
     if (!r.ok) {
-      setMsg(msg, r.error === 'already' ? '你已經作答過了，每人只有一次作答機會。' : '發生錯誤：' + r.error, true);
+      if (r.error === 'already') setMsg('videoMsg', 'alreadyShort', true); else setRawMsg('videoMsg', t('errPrefix') + r.error);
       return;
     }
   } catch (e) {
-    setMsg(msg, '連線失敗，請再按一次', true); btn.disabled = false; return;
+    state.starting = false; updateWatch();
+    return setMsg('videoMsg', 'errNet', true);
   }
-  setMsg(msg, '');
+  setMsg('videoMsg', null);
   if (player && player.pauseVideo) player.pauseVideo();
   clearInterval(watchTimer);
   state.answers = []; state.qi = 0;
@@ -401,47 +817,45 @@ $('startQuiz').onclick = async () => {
 };
 
 // ====== 答題頁 ======
-function elapsed() { return (performance.now() - state.t0) / 1000; }
+function elapsed() { return state.final != null ? state.final : (performance.now() - state.t0) / 1000; }
 function tickTimer() {
-  const s = elapsed(), el = $('timer');
-  if (s <= FREE_SEC) {
-    el.textContent = `${s.toFixed(1)} 秒・剩 ${Math.ceil(FREE_SEC - s)} 秒不扣分`;
-    el.classList.remove('over');
-  } else {
-    el.textContent = `${s.toFixed(1)} 秒・扣 ${Math.ceil((s - FREE_SEC) / STEP_SEC) * STEP_PTS} 分`;
-    el.classList.add('over');
-  }
+  if (!state.t0) return;
+  const s = elapsed(), over = s > FREE_SEC;
+  $('timerVal').textContent = s.toFixed(1) + 's';
+  $('timer').classList.toggle('over', over);
+  $('tsub').classList.toggle('over', over);
+  $('tsub').textContent = over ? t('deduct', Math.ceil((s - FREE_SEC) / STEP_SEC) * STEP_PTS) : t('freeLeft', Math.ceil(FREE_SEC - s));
 }
 
 function renderQ() {
-  const i = state.qi, Q = QUESTIONS[i], last = i === QUESTIONS.length - 1;
-  $('qNo').textContent = `第 ${i + 1} / ${QUESTIONS.length} 題`;
-  $('qBar').style.width = (i / QUESTIONS.length * 100) + '%';
-  const qt = $('qText');
-  qt.textContent = '';
-  const tag = document.createElement('span');
-  tag.className = 'qtype';
-  tag.textContent = Q.tf ? '是非' : '選擇';
-  qt.append(tag, Q.q);
+  const i = state.qi, Q = QUESTIONS[i], n = QUESTIONS.length, last = i === n - 1, L = state.lang;
+  const dots = $('dots');
+  dots.textContent = '';
+  for (let k = 0; k < n; k++) { const d = document.createElement('i'); if (k < i) d.className = 'done'; if (k === i) d.className = 'cur'; dots.append(d); }
+  $('qNo').textContent = t('qNo', i + 1, n);
+  $('qType').textContent = Q.tf ? t('tf') : t('choice');
+  $('qType').classList.toggle('tf', !!Q.tf);
+  $('qText').textContent = Q[L];
 
   const box = $('qOpts');
   box.textContent = '';
   box.classList.toggle('tf', !!Q.tf);
-  const opts = Q.tf ? [['O', '⭕ 對'], ['X', '❌ 錯']] : Q.o.map((t, k) => ['ABCD'[k], t]);
-  for (const [v, t] of opts) {
+  const opts = Q.tf ? [['O', '○', t('tTrue')], ['X', '✕', t('tFalse')]] : Q.o[L].map((txt, k) => ['ABCD'[k], 'ABCD'[k], txt]);
+  for (const [v, mark, txt] of opts) {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'btn';
-    if (Q.tf) b.textContent = t;
-    else { const k = document.createElement('b'); k.textContent = `(${v})`; const sp = document.createElement('span'); sp.textContent = t; b.append(k, sp); }
+    b.type = 'button'; b.className = 'opt' + (state.answers[i] === v ? ' sel' : '');
+    const lt = document.createElement('span'); lt.className = 'lt'; lt.textContent = mark;
+    const sp = document.createElement('span'); sp.textContent = txt;
+    b.append(lt, sp);
     b.onclick = () => {
       state.answers[i] = v;
-      box.querySelectorAll('.btn').forEach(x => x.classList.toggle('sel', x === b));
+      box.querySelectorAll('.opt').forEach(x => x.classList.toggle('sel', x === b));
       $('next').disabled = false;
     };
     box.append(b);
   }
-  $('next').disabled = true;
-  $('next').textContent = last ? '送出答案' : '下一題';
+  $('next').disabled = state.answers[i] == null;
+  $('next').textContent = last ? t('submit') : t('next');
 }
 
 $('next').onclick = () => {
@@ -451,31 +865,54 @@ $('next').onclick = () => {
 };
 
 async function submit(retry) {
-  const btn = $('next'), msg = $('quizMsg');
-  if (!retry) { clearInterval(state.tick); state.final = elapsed(); tickTimer(); }
+  const btn = $('next');
+  if (!retry) { clearInterval(state.tick); state.final = (performance.now() - state.t0) / 1000; tickTimer(); }
   btn.disabled = true;
-  $('qOpts').querySelectorAll('.btn').forEach(b => b.disabled = true);
-  $('qBar').style.width = '100%';
-  setMsg(msg, '計算分數中…');
+  $('qOpts').querySelectorAll('.opt').forEach(b => b.disabled = true);
+  setMsg('quizMsg', 'calc');
   try {
     const r = await apiPost({ action: 'submit', name: state.name, office: state.office, answers: state.answers, elapsed: state.final });
-    if (!r.ok) { setMsg(msg, r.error === 'already' ? '你已經作答過了，每人只有一次作答機會。' : '發生錯誤：' + r.error, true); return; }
-    $('rScore').textContent = r.score;
-    $('rCorrect').textContent = `${r.correct} / ${r.total} 題`;
-    $('rRaw').textContent = `${r.raw} 分`;
-    $('rTime').textContent = fmtSec(r.elapsed);
-    $('rDeduct').textContent = r.deduction ? `−${r.deduction} 分` : '不扣分 🎉';
-    setMsg(msg, '');
+    if (!r.ok) {
+      if (r.error === 'already') setMsg('quizMsg', 'alreadyShort', true); else setRawMsg('quizMsg', t('errPrefix') + r.error);
+      return;
+    }
+    state.result = r;
+    setMsg('quizMsg', null);
     show('pResult');
+    renderResult();
     loadBoard();
   } catch (e) {
-    setMsg(msg, '連線失敗，請按「重新送出」', true);
-    btn.textContent = '重新送出'; btn.disabled = false;
+    setMsg('quizMsg', 'errResubmit', true);
+    btn.textContent = t('resubmit'); btn.disabled = false;
     btn.onclick = () => submit(true);
   }
 }
 
+function renderResult() {
+  const r = state.result;
+  $('rCorrect').textContent = t('correctV', r.correct, r.total);
+  $('rRaw').textContent = r.raw;
+  $('rTime').textContent = Number(r.elapsed).toFixed(1) + 's';
+  $('rDeduct').textContent = r.deduction ? '−' + r.deduction : t('noDeduct');
+  const C = 502.65, ring = $('ringFg');
+  let cur = 0;
+  const target = r.score, t0 = performance.now();
+  const anim = now => {
+    const p = Math.min(1, (now - t0) / 1200);
+    cur = Math.round(target * (1 - Math.pow(1 - p, 3)));
+    $('rScore').textContent = cur;
+    if (p < 1) requestAnimationFrame(anim);
+  };
+  requestAnimationFrame(anim);
+  requestAnimationFrame(() => { ring.style.strokeDashoffset = C * (1 - target / 100); });
+}
+
 $('toHome').onclick = () => { show('pHome'); loadBoard(); };
+
+// ====== 啟動 ======
+show('pHome');
+applyLang();
+loadBoard();
 </script>
 </body>
 </html>
