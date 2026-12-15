@@ -908,7 +908,6 @@ $('startQuiz').onclick = async () => {
   }
   setMsg('videoMsg', null);
   if (player) player.pause();
-  clearInterval(watchTimer);
   state.answers = []; state.qi = 0;
   show('pQuiz');
   renderQ();
