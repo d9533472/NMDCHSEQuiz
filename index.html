@@ -56,6 +56,12 @@
   }
   .topbar .lang button { border: 0; background: none; cursor: pointer; font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 99px; color: var(--muted); }
   .topbar .lang button.on { background: var(--navy); color: #fff; }
+  .topbar .gear {
+    flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+    color: var(--muted); border: 1px solid var(--line); background: #fff; transition: color .15s, transform .3s;
+  }
+  .topbar .gear:hover { color: var(--navy); transform: rotate(45deg); }
+  .topbar .gear svg { width: 18px; height: 18px; }
   @media (max-width: 480px) { .topbar .sep, .topbar .name { display: none; } }
 
   /* ---------- 主視覺 ---------- */
@@ -357,6 +363,9 @@
       <button type="button" data-lang="zh">中</button>
       <button type="button" data-lang="en">EN</button>
     </div>
+    <a class="gear" href="admin.html" title="後台 Admin" aria-label="後台 Admin">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </a>
   </div>
 </div>
 
