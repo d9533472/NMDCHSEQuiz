@@ -35,7 +35,9 @@
 
   .wrap { max-width: 1100px; margin: 0 auto; padding: 22px 16px 56px; }
   .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
-  .head h1 { margin: 0; font-size: 26px; color: var(--navy); }
+  .head h1 { margin: 0; font-size: 26px; color: var(--navy); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .qsel { font: inherit; font-size: 15px; font-weight: 700; color: var(--navy); padding: 6px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; }
+  .qsel:focus { outline: none; border-color: var(--green); }
   .head p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
 
   .card { background: var(--card); border-radius: var(--r); box-shadow: var(--shadow); padding: 22px; margin-bottom: 18px; }
@@ -170,7 +172,7 @@
 
   <div class="wrap">
     <div class="head">
-      <div><h1>答題統計</h1><p id="quizName"></p></div>
+      <div><h1>答題統計 <select id="quizSel" class="qsel"></select></h1><p id="quizName"></p></div>
       <p id="updated"></p>
     </div>
 
@@ -233,8 +235,8 @@
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbz4Z_J1t67l8pzq86fYk0djAGr8cbT0xWp08Jge_hv_rzTt4aT6rTYJaE04NXwryQi-8A/exec';
 const PRIZES = { '台北': 5, '台中': 10 };
-// 題目簡稱（需與 index.html 的題目順序一致）
-const QSHORT = [
+// 各月份題目簡稱（需與該月 index.html 的題目順序一致）；新增月份時在 QMETA 加一筆
+const QSHORT_2026_12 = [
   '梯子要保持幾點接觸',
   '不屬於常見事故原因',
   '哪種墜落不會受傷',
@@ -246,14 +248,16 @@ const QSHORT = [
   '影片提到的正確做法',
   '上層設置什麼防物體掉落',
 ];
-const OPT = {
+const OPT_2026_12 = {
   0: ['一點', '兩點', '三點', '四點'], 1: ['未受訓練', '缺乏規劃', '安全帶不良', '經驗太豐富'],
   2: ['施工架', '梯子', '幾公分', '皆可能'], 4: ['每年一次', '每次使用前', '損壞時', '主管決定'],
   5: ['腳邊', '腰部以下', '頭頂上方', '方便就好'], 6: ['保險', '受過訓練', '自備工具', '兩人同行'],
   8: ['臨時施工架', '丟工具', '保持整潔', '墊箱子'], 9: ['安全網或圍欄', '警示燈', '灑水', '監視器'],
 };
+const QMETA = { '2026-12': { short: QSHORT_2026_12, opt: OPT_2026_12 } };
+const meta = () => QMETA[S.data && S.data.quiz] || { short: [], opt: {} };
 const $ = id => document.getElementById(id);
-const S = { pw: '', data: null, winTab: '台北', sortK: 'submittedAt', asc: false };
+const S = { pw: '', quiz: '', data: null, winTab: '台北', sortK: 'submittedAt', asc: false };
 
 async function api(body) {
   const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
@@ -270,7 +274,7 @@ const fmtDT = iso => {
   const p = n => String(n).padStart(2, '0');
   return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
 };
-const ansText = (i, a) => a === 'O' ? '對' : a === 'X' ? '錯' : (OPT[i] ? `(${a}) ${OPT[i]['ABCD'.indexOf(a)]}` : a);
+const ansText = (i, a) => { const o = meta().opt[i]; return a === 'O' ? '對' : a === 'X' ? '錯' : (o ? `(${a}) ${o['ABCD'.indexOf(a)]}` : a); };
 
 // ====== 登入 ======
 $('loginForm').onsubmit = async e => {
@@ -288,12 +292,16 @@ $('logout').onclick = () => { try { sessionStorage.removeItem('hseq-admin'); } c
 
 async function load(pw, fromLogin) {
   try {
-    const r = await api({ action: 'admin', pw });
+    const r = await api({ action: 'admin', pw, quiz: S.quiz });
     if (!r.ok) { if (fromLogin) setLoginMsg(r.error || '登入失敗', true); else { $('loginView').hidden = false; $('appView').hidden = true; } return false; }
-    S.pw = pw; S.data = r;
+    S.pw = pw; S.data = r; S.quiz = r.quiz;
+    const sel = $('quizSel'); sel.textContent = '';
+    for (const q of r.quizzes) { const o = document.createElement('option'); o.value = q.id; o.textContent = q.name; sel.append(o); }
+    sel.value = r.quiz;
     $('loginView').hidden = true; $('appView').hidden = false;
     $('sheet').href = r.sheetUrl;
-    $('quizName').textContent = '測驗：' + r.quiz;
+    const dl = new Date(r.deadline);
+    $('quizName').textContent = `截止：${dl.getMonth() + 1}/${dl.getDate()} ${String(dl.getHours()).padStart(2, '0')}:${String(dl.getMinutes()).padStart(2, '0')}・${r.closed ? '已截止' : '進行中'}`;
     $('updated').textContent = '更新於 ' + fmtDT(new Date().toISOString());
     render();
     return true;
@@ -335,7 +343,8 @@ function render() {
     const mid = document.createElement('div');
     const t = document.createElement('div'); t.className = 't';
     const em = document.createElement('em'); em.textContent = ansText(i, a);
-    t.append(em, QSHORT[i]); t.title = QSHORT[i];
+    const sh = meta().short[i] || `第 ${i + 1} 題`;
+    t.append(em, sh); t.title = sh;
     const bar = document.createElement('div'); bar.className = 'bar';
     const fill = document.createElement('i'); fill.style.width = (p * 100) + '%';
     if (p < .5) fill.className = 'low'; else if (p < .8) fill.className = 'mid';
@@ -416,6 +425,7 @@ function renderTable() {
     cell(del);
   }
 }
+$('quizSel').onchange = async () => { S.quiz = $('quizSel').value; $('quizSel').disabled = true; await load(S.pw); $('quizSel').disabled = false; };
 $('q').oninput = renderTable; $('fo').onchange = renderTable;
 document.querySelectorAll('th[data-k]').forEach(th => th.onclick = () => {
   if (S.sortK === th.dataset.k) S.asc = !S.asc; else { S.sortK = th.dataset.k; S.asc = false; }
@@ -429,7 +439,7 @@ $('csv').onclick = () => {
   const q = v => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
   const lines = [head, ...rows.map(r => [fmtDT(r.submittedAt), fmtDT(r.startedAt), r.name, r.office, ...r.answers, r.correct, r.elapsed, r.deduction, r.score])].map(l => l.map(q).join(','));
   const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `HSE有獎徵答_${S.data.quiz}.csv`; a.click();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `HSE有獎徵答_${S.data.quizName}.csv`; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 
