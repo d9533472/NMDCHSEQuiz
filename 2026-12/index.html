@@ -858,9 +858,15 @@ function primeVideo() {
 function initPlayer() {
   if (player) return;
   player = $('player');
-  player.addEventListener('loadedmetadata', () => { duration = player.duration || 0; updateWatch(); });
+  // primeVideo 可能已先載入影片，loadedmetadata 早就觸發過（Safari 特別快），所以要直接讀現有長度
+  const readDuration = () => { if (!duration && isFinite(player.duration)) duration = player.duration || 0; };
+  readDuration();
+  lastT = player.currentTime;
+  player.addEventListener('loadedmetadata', () => { readDuration(); updateWatch(); });
+  player.addEventListener('durationchange', readDuration);
   // 只計入正常播放的片段（快轉跳過的不算）
   player.addEventListener('timeupdate', () => {
+    readDuration();
     const now = player.currentTime;
     if (!player.seeking && now > lastT && now - lastT <= 2.5) for (let s = Math.floor(lastT); s <= Math.floor(now); s++) watched.add(s);
     lastT = now;
