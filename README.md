@@ -14,7 +14,7 @@
 - 更新：`clasp push -f` → `clasp deploy -i <上面的 ID>`（網址不變）
 
 ## 新增一個月份（例如 2027-01）
-1. 複製 `2026-12/` 成 `2027-01/`，改裡面的 `QUIZ`、`DEADLINE`、`VIDEO_ID`、`QUESTIONS`、月份與主題文字
+1. 複製 `2026-12/` 成 `2027-01/`，改裡面的 `QUIZ`、`DEADLINE`、`video.mp4`（替換成該月影片，建議用 ffmpeg 壓到 720p、50MB 內）、`QUESTIONS`、月份與主題文字
 2. 後端 `quiz-gas/Code.js` 的 `QUIZZES` 加一筆（name、answers、deadline），部署後端
 3. 首頁 `index.html` 的 `MONTHS` 最上面加一筆
 4. 後台 `admin.html` 的 `QMETA` 加上該月題目簡稱

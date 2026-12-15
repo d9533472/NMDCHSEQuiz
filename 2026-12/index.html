@@ -224,7 +224,7 @@
 
   /* 影片 */
   .video { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 14px; overflow: hidden; }
-  .video > div, .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .video video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   .watch { margin-top: 16px; display: flex; align-items: center; gap: 14px; }
   .watch .pct { font-weight: 900; font-size: 22px; color: var(--navy); min-width: 3.2em; font-variant-numeric: tabular-nums; }
   .watch .grow { flex: 1; }
@@ -466,7 +466,7 @@
   <section id="pVideo" hidden>
     <div class="card">
       <h2 data-t="videoTitle"></h2>
-      <div class="video"><div id="player"></div></div>
+      <div class="video"><video id="player" controls playsinline preload="metadata" controlslist="nodownload noplaybackrate" disablepictureinpicture oncontextmenu="return false"></video></div>
       <div class="watch">
         <div class="pct" id="watchPct">0%</div>
         <div class="grow">
@@ -532,7 +532,7 @@
 <script>
 // ====== 設定 ======
 const API_URL = 'https://script.google.com/macros/s/AKfycbz4Z_J1t67l8pzq86fYk0djAGr8cbT0xWp08Jge_hv_rzTt4aT6rTYJaE04NXwryQi-8A/exec'; // Apps Script 網頁應用程式網址
-const VIDEO_ID = 'ZgXu-ynAd6c'; // YouTube 影片 ID（12 月：高架作業 中英字幕版）
+const VIDEO_SRC = 'video.mp4'; // 自架影片（12 月：高架作業 中英字幕已燒入）
 const FREE_SEC = 45, STEP_SEC = 5, STEP_PTS = 2;
 const QUIZ = '2026-12';                              // 月份代碼（= 資料夾名稱 = 後端 QUIZZES 的 key）
 const DEADLINE = new Date('2026-12-25T23:59:59+08:00'); // 作答截止（後端也會檢查）
@@ -576,7 +576,6 @@ const T = {
     videoTitle: '請先觀看影片',
     watchNeed: '影片看完後即可開始作答（快轉跳過的片段不計）',
     watchOk: '已看完影片！可以開始作答，影片仍可重複觀看。',
-    watchFallback: s => `請觀看影片，${s} 秒後可開始作答`,
     startQuiz: '開始作答（按下後開始計時）',
     preparing: '準備題目中…',
     qNo: (i, n) => `第 ${i} / ${n} 題`,
@@ -630,7 +629,6 @@ const T = {
     videoTitle: 'Watch the video first',
     watchNeed: 'Finish the video to unlock the quiz (skipped parts don\'t count)',
     watchOk: 'Video completed! You can start the quiz — rewatching is still allowed.',
-    watchFallback: s => `Please watch the video. Quiz unlocks in ${s} s`,
     startQuiz: 'Start quiz (timer starts)',
     preparing: 'Preparing questions…',
     qNo: (i, n) => `Question ${i} / ${n}`,
@@ -838,79 +836,31 @@ async function loadBoard() {
 }
 
 // ====== 影片頁 ======
-let player = null, watched = new Set(), duration = 0, lastT = 0, ended = false, watchTimer = null, fbLeft = null;
+let player = null, watched = new Set(), duration = 0, lastT = 0, ended = false;
 
 function initPlayer() {
   if (player) return;
-  if (window.YT && YT.Player) return makePlayer();
-  window.onYouTubeIframeAPIReady = makePlayer;
-  const s = document.createElement('script');
-  s.src = 'https://www.youtube.com/iframe_api';
-  s.onerror = fallbackPlayer;
-  document.head.append(s);
-  setTimeout(() => { if (!player) fallbackPlayer(); }, 12000);
-}
-let ccOff = false;
-function hideCC() {
-  try { player.unloadModule('captions'); player.unloadModule('cc'); } catch (e) {}
-}
-// 影片已燒入中英字幕：YouTube CC 一律不允許開啟，偵測到被打開就立刻關掉
-setInterval(() => {
-  if (!player || !player.getOption) return;
-  try {
-    const tr = player.getOption('captions', 'track');
-    if (tr && tr.languageCode) { player.setOption('captions', 'track', {}); hideCC(); }
-  } catch (e) {}
-}, 500);
-function makePlayer() {
-  if (player) return;
-  player = new YT.Player('player', {
-    videoId: VIDEO_ID,
-    // 影片已燒入中英字幕，預設關閉 YouTube CC 字幕
-    playerVars: { rel: 0, playsinline: 1, modestbranding: 1, cc_load_policy: 0, iv_load_policy: 3 },
-    events: {
-      onReady: () => { duration = player.getDuration() || 0; hideCC(); },
-      onStateChange: e => {
-        if (e.data === YT.PlayerState.PLAYING && !ccOff) { hideCC(); ccOff = true; }
-        if (e.data === YT.PlayerState.ENDED) { ended = true; updateWatch(); }
-      },
-    },
-  });
-  watchTimer = setInterval(() => {
-    if (!player.getPlayerState || player.getPlayerState() !== YT.PlayerState.PLAYING) { lastT = player.getCurrentTime ? player.getCurrentTime() : 0; return; }
-    if (!duration) duration = player.getDuration() || 0;
-    const now = player.getCurrentTime();
-    // 只計入正常播放的片段（快轉跳過的不算）
-    if (now > lastT && now - lastT <= 2.5) for (let s = Math.floor(lastT); s <= Math.floor(now); s++) watched.add(s);
+  player = $('player');
+  player.addEventListener('loadedmetadata', () => { duration = player.duration || 0; updateWatch(); });
+  // 只計入正常播放的片段（快轉跳過的不算）
+  player.addEventListener('timeupdate', () => {
+    const now = player.currentTime;
+    if (!player.seeking && now > lastT && now - lastT <= 2.5) for (let s = Math.floor(lastT); s <= Math.floor(now); s++) watched.add(s);
     lastT = now;
     updateWatch();
-  }, 500);
-}
-// YouTube API 無法載入時：改用一般嵌入，並在影片長度過後開放作答
-function fallbackPlayer() {
-  if (player) return;
-  player = 'fallback';
-  const f = document.createElement('iframe');
-  f.src = `https://www.youtube.com/embed/${VIDEO_ID}?rel=0&playsinline=1&cc_load_policy=0&iv_load_policy=3`;
-  f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-  $('player').replaceWith(f);
-  const total = 270;
-  fbLeft = total;
-  const timer = setInterval(() => {
-    fbLeft--;
-    if (fbLeft <= 0) { clearInterval(timer); fbLeft = 0; }
-    updateWatch();
-  }, 1000);
+  });
+  player.addEventListener('seeked', () => { lastT = player.currentTime; });
+  player.addEventListener('ended', () => { ended = true; updateWatch(); });
+  player.src = VIDEO_SRC;
 }
 function updateWatch() {
-  let pct, ok;
-  if (fbLeft != null) { pct = (270 - fbLeft) / 270; ok = fbLeft <= 0; }
-  else { pct = Math.min(1, watched.size / Math.max(1, Math.floor(duration || 1))); if (!duration) pct = 0; ok = pct >= WATCH_REQUIRED && ended; }
-  if (ok) pct = Math.max(pct, 1);
+  let pct = duration ? Math.min(1, watched.size / Math.max(1, Math.floor(duration))) : 0;
+  const ok = pct >= WATCH_REQUIRED && ended;
+  if (ok) pct = 1;
   $('watchBar').style.width = (pct * 100).toFixed(0) + '%';
   $('watchPct').textContent = (pct * 100).toFixed(0) + '%';
   $('startQuiz').disabled = !ok || state.starting;
-  $('watchText').textContent = ok ? t('watchOk') : fbLeft != null ? t('watchFallback', fbLeft) : t('watchNeed');
+  $('watchText').textContent = ok ? t('watchOk') : t('watchNeed');
 }
 
 $('startQuiz').onclick = async () => {
@@ -928,7 +878,7 @@ $('startQuiz').onclick = async () => {
     return setMsg('videoMsg', 'errNet', true);
   }
   setMsg('videoMsg', null);
-  if (player && player.pauseVideo) player.pauseVideo();
+  if (player) player.pause();
   clearInterval(watchTimer);
   state.answers = []; state.qi = 0;
   show('pQuiz');
