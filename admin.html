@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>後台 | HSE Engagement Prize Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0c2b3d; --navy-2: #12405a; --green: #22b04b; --green-d: #189040; --green-soft: #e6f6eb;
+    --bg: #eef2f5; --card: #fff; --ink: #10232f; --muted: #637582; --line: #e2e8ed;
+    --gold: #f2b01e; --silver: #a9b4bd; --bronze: #cf8a4f; --warn: #ef7d22; --warn-soft: #fff1e5; --danger: #d64235;
+    --shadow: 0 1px 2px rgba(12, 43, 61, .06), 0 8px 24px rgba(12, 43, 61, .08); --r: 18px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: "Inter", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif; line-height: 1.55; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  [hidden] { display: none !important; }
+
+  .topbar { position: sticky; top: 0; z-index: 5; background: rgba(255, 255, 255, .92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .topbar .in { max-width: 1100px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 12px; }
+  .topbar img { height: 30px; display: block; }
+  .topbar .sep { width: 1px; height: 24px; background: var(--line); }
+  .topbar .name { font-weight: 800; font-size: 14px; color: var(--navy); }
+  .topbar .name span { color: var(--green-d); }
+  .topbar .acts { margin-left: auto; display: flex; gap: 8px; }
+  .sbtn { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 6px 12px; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--navy); }
+  .sbtn:hover { border-color: #b9c7d0; }
+  .sbtn svg { width: 16px; height: 16px; }
+  @media (max-width: 640px) { .topbar .sep, .topbar .name, .sbtn .lbl { display: none; } }
+
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 22px 16px 56px; }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  .head h1 { margin: 0; font-size: 26px; color: var(--navy); }
+  .head p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+
+  .card { background: var(--card); border-radius: var(--r); box-shadow: var(--shadow); padding: 22px; margin-bottom: 18px; }
+  .card h2 { margin: 0 0 16px; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+  .card h2::before { content: ""; width: 6px; height: 20px; border-radius: 3px; background: var(--green); }
+  .card h2 small { margin-left: auto; font-size: 13px; font-weight: 500; color: var(--muted); }
+  @media (max-width: 480px) { .card { padding: 16px; } }
+
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 18px; }
+  @media (max-width: 900px) { .kpis { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 520px) { .kpis { grid-template-columns: 1fr 1fr; } }
+  .kpi { background: #fff; border-radius: 16px; box-shadow: var(--shadow); padding: 16px; }
+  .kpi.hero { background: linear-gradient(135deg, var(--navy-2), var(--navy)); color: #fff; }
+  .kpi .k { font-size: 12px; font-weight: 800; color: var(--muted); letter-spacing: .04em; }
+  .kpi.hero .k { color: var(--green); }
+  .kpi .v { font-size: 30px; font-weight: 900; color: var(--navy); line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .kpi.hero .v { color: #fff; }
+  .kpi .v small { font-size: 14px; font-weight: 700; color: var(--muted); margin-left: 2px; }
+  .kpi.hero .v small { color: rgba(255, 255, 255, .7); }
+  .kpi .s { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .kpi.hero .s { color: rgba(255, 255, 255, .75); }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .grid2 > .card { margin-bottom: 0; }
+  @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+  .mb { margin-bottom: 18px; }
+
+  /* 答對率 */
+  .qr { display: grid; gap: 10px; }
+  .qrow { display: grid; grid-template-columns: 30px 1fr 52px; gap: 10px; align-items: center; }
+  .qrow .no { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-weight: 800; font-size: 13px; background: #eef2f5; color: var(--navy); }
+  .qrow .t { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .qrow .t em { font-style: normal; font-weight: 800; color: var(--green-d); margin-right: 6px; }
+  .qrow .bar { height: 8px; background: #e6ecf0; border-radius: 99px; overflow: hidden; margin-top: 4px; }
+  .qrow .bar i { display: block; height: 100%; border-radius: 99px; background: var(--green); }
+  .qrow .bar i.mid { background: var(--warn); }
+  .qrow .bar i.low { background: var(--danger); }
+  .qrow .p { text-align: right; font-weight: 900; color: var(--navy); font-variant-numeric: tabular-nums; }
+
+  /* 分數分布 */
+  .hist { display: flex; align-items: flex-end; gap: 6px; height: 150px; padding-top: 18px; }
+  .hist div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
+  .hist i { width: 100%; background: linear-gradient(180deg, #5fd37f, var(--green)); border-radius: 6px 6px 2px 2px; min-height: 2px; }
+  .hist b { font-size: 12px; color: var(--navy); }
+  .hist span { font-size: 11px; color: var(--muted); }
+
+  /* 得獎 */
+  .tabs { display: flex; background: #f0f4f7; border-radius: 12px; padding: 4px; margin-bottom: 12px; }
+  .tabs button { flex: 1; border: 0; background: none; padding: 8px; border-radius: 9px; font-weight: 700; font-size: 14px; color: var(--muted); }
+  .tabs button.on { background: #fff; color: var(--navy); box-shadow: 0 1px 4px rgba(12, 43, 61, .12); }
+  .win { display: grid; gap: 6px; }
+  .wrow { display: grid; grid-template-columns: 30px 1fr auto auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--green-soft); }
+  .rk { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 12px; background: #fff; color: var(--green-d); }
+  .rk.m1 { background: var(--gold); color: #fff; } .rk.m2 { background: var(--silver); color: #fff; } .rk.m3 { background: var(--bronze); color: #fff; }
+  .wrow .nm { font-weight: 700; }
+  .wrow .tm { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .wrow .sc { font-weight: 900; color: var(--navy); font-variant-numeric: tabular-nums; }
+  .empty { text-align: center; color: var(--muted); padding: 18px 0; font-size: 14px; }
+
+  /* 表格 */
+  .tools { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tools input, .tools select { font: inherit; font-size: 14px; padding: 8px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #f8fafb; color: var(--ink); }
+  .tools input { flex: 1; min-width: 160px; }
+  .tools input:focus, .tools select:focus { outline: none; border-color: var(--green); background: #fff; }
+  .tbl { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; white-space: nowrap; }
+  th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 800; padding: 8px 10px; border-bottom: 2px solid var(--line); cursor: pointer; user-select: none; }
+  th.sorted::after { content: " ▾"; } th.sorted.asc::after { content: " ▴"; }
+  td { padding: 9px 10px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  tr:hover td { background: #f8fafb; }
+  td.num { text-align: right; } th.num { text-align: right; }
+  td .tag { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: #e8eef3; color: var(--navy); }
+  td .tag.tc { background: var(--green-soft); color: var(--green-d); }
+  .ans { display: inline-flex; gap: 2px; }
+  .ans i { font-style: normal; width: 20px; height: 20px; border-radius: 5px; display: grid; place-items: center; font-size: 11px; font-weight: 800; background: var(--green-soft); color: var(--green-d); }
+  .ans i.x { background: #fde8e6; color: var(--danger); }
+  .del { border: 1px solid #f3c6c1; background: #fff; color: var(--danger); border-radius: 8px; padding: 3px 10px; font-size: 13px; font-weight: 700; }
+  .del.arm { background: var(--danger); color: #fff; border-color: var(--danger); }
+  .del:disabled { opacity: .5; }
+  .sc-b { font-weight: 900; color: var(--navy); }
+
+  /* 登入 */
+  .login { min-height: 100vh; display: grid; place-items: center; padding: 16px; background: radial-gradient(120% 140% at 100% 0%, var(--navy-2) 0%, var(--navy) 55%, #081d29 100%); }
+  .lbox { width: min(400px, 100%); background: #fff; border-radius: 24px; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, .35); }
+  .lbox .logo { padding: 26px 24px 18px; display: flex; justify-content: center; }
+  .lbox .logo img { height: 44px; }
+  .lbox .band { position: relative; overflow: hidden; color: #fff; text-align: center; padding: 18px 24px; background: linear-gradient(135deg, var(--navy), var(--navy-2)); }
+  .lbox .band::after { content: ""; position: absolute; right: -30px; top: -40px; width: 90px; height: 200px; background: rgba(34, 176, 75, .5); transform: skewX(-28deg); }
+  .lbox .band h1 { position: relative; margin: 0; font-size: 20px; }
+  .lbox .band p { position: relative; margin: 4px 0 0; opacity: .8; font-size: 14px; }
+  .lbox form { padding: 22px 24px 26px; }
+  .lbox input { width: 100%; font: inherit; font-size: 17px; padding: 13px 16px; border: 1.5px solid var(--line); border-radius: 12px; background: #f8fafb; }
+  .lbox input:focus { outline: none; border-color: var(--green); background: #fff; box-shadow: 0 0 0 4px rgba(34, 176, 75, .12); }
+  .btn { width: 100%; border: 0; border-radius: 14px; padding: 14px; font-size: 16px; font-weight: 800; color: #fff; background: linear-gradient(180deg, #27bb53, var(--green-d)); margin-top: 14px; }
+  .btn:disabled { background: #c9d3da; }
+  .msg { margin-top: 10px; text-align: center; font-size: 14px; min-height: 1.5em; color: var(--muted); }
+  .msg.err { color: var(--danger); font-weight: 700; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 10px 18px; border-radius: 12px; font-size: 14px; font-weight: 700; box-shadow: var(--shadow); z-index: 30; }
+</style>
+</head>
+<body>
+
+<!-- 登入 -->
+<div class="login" id="loginView">
+  <div class="lbox">
+    <div class="logo"><img src="assets/nmdc-logo.jpeg" alt="NMDC Energy"></div>
+    <div class="band"><h1>HSE Engagement Prize Quiz</h1><p>管理後台</p></div>
+    <form id="loginForm">
+      <input type="password" id="pw" placeholder="請輸入後台密碼" autocomplete="current-password">
+      <button class="btn" id="loginBtn">登入</button>
+      <div class="msg" id="loginMsg"></div>
+    </form>
+  </div>
+</div>
+
+<!-- 後台 -->
+<div id="appView" hidden>
+  <div class="topbar">
+    <div class="in">
+      <img src="assets/nmdc-logo.jpeg" alt="NMDC Energy">
+      <span class="sep"></span>
+      <span class="name">HSE Prize Quiz <span>後台</span></span>
+      <div class="acts">
+        <button class="sbtn" id="refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span class="lbl">重新整理</span></button>
+        <button class="sbtn" id="csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span class="lbl">匯出 CSV</span></button>
+        <a class="sbtn" id="sheet" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg><span class="lbl">試算表</span></a>
+        <button class="sbtn" id="logout"><span>登出</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="head">
+      <div><h1>答題統計</h1><p id="quizName"></p></div>
+      <p id="updated"></p>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi hero"><div class="k">參與人數</div><div class="v" id="kTotal">0</div><div class="s" id="kTotalS"></div></div>
+      <div class="kpi"><div class="k">平均分數</div><div class="v" id="kAvg">–</div><div class="s" id="kAvgS"></div></div>
+      <div class="kpi"><div class="k">平均用時</div><div class="v" id="kTime">–</div><div class="s" id="kTimeS"></div></div>
+      <div class="kpi"><div class="k">30 秒內完成</div><div class="v" id="kFast">–</div><div class="s" id="kFastS"></div></div>
+      <div class="kpi"><div class="k">全對人數</div><div class="v" id="kPerfect">–</div><div class="s" id="kPerfectS"></div></div>
+    </div>
+
+    <div class="grid2 mb">
+      <div class="card">
+        <h2>各題答對率 <small>綠字為正確答案</small></h2>
+        <div class="qr" id="qr"></div>
+      </div>
+      <div>
+        <div class="card mb">
+          <h2>得獎名單 <small>依分數、用時排序</small></h2>
+          <div class="tabs" id="winTabs">
+            <button data-o="台北" class="on">台北（前 5 名）</button>
+            <button data-o="台中">台中（前 10 名）</button>
+          </div>
+          <div class="win" id="win"></div>
+        </div>
+        <div class="card">
+          <h2>分數分布</h2>
+          <div class="hist" id="hist"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>所有作答紀錄 <small id="rowCount"></small></h2>
+      <div class="tools">
+        <input type="search" id="q" placeholder="搜尋姓名…">
+        <select id="fo"><option value="">全部辦公室</option><option value="台北">台北</option><option value="台中">台中</option></select>
+      </div>
+      <div class="tbl">
+        <table>
+          <thead><tr>
+            <th data-k="submittedAt">送出時間</th>
+            <th data-k="startedAt">開始時間</th>
+            <th data-k="name">姓名</th>
+            <th data-k="office">辦公室</th>
+            <th>作答（綠＝對）</th>
+            <th data-k="correct" class="num">答對</th>
+            <th data-k="elapsed" class="num">用時</th>
+            <th data-k="deduction" class="num">扣分</th>
+            <th data-k="score" class="num">總分</th>
+            <th></th>
+          </tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbz4Z_J1t67l8pzq86fYk0djAGr8cbT0xWp08Jge_hv_rzTt4aT6rTYJaE04NXwryQi-8A/exec';
+const PRIZES = { '台北': 5, '台中': 10 };
+// 題目簡稱（需與 index.html 的題目順序一致）
+const QSHORT = [
+  '梯子要保持幾點接觸',
+  '不屬於常見事故原因',
+  '哪種墜落不會受傷',
+  '【是非】煙道採樣可不扣安全帶',
+  '安全帶何時檢查',
+  '錨定點設在哪裡',
+  '高處作業前必須先做到',
+  '【是非】廢水池開口設護欄並標示',
+  '影片提到的正確做法',
+  '上層設置什麼防物體掉落',
+];
+const OPT = {
+  0: ['一點', '兩點', '三點', '四點'], 1: ['未受訓練', '缺乏規劃', '安全帶不良', '經驗太豐富'],
+  2: ['施工架', '梯子', '幾公分', '皆可能'], 4: ['每年一次', '每次使用前', '損壞時', '主管決定'],
+  5: ['腳邊', '腰部以下', '頭頂上方', '方便就好'], 6: ['保險', '受過訓練', '自備工具', '兩人同行'],
+  8: ['臨時施工架', '丟工具', '保持整潔', '墊箱子'], 9: ['安全網或圍欄', '警示燈', '灑水', '監視器'],
+};
+const $ = id => document.getElementById(id);
+const S = { pw: '', data: null, winTab: '台北', sortK: 'submittedAt', asc: false };
+
+async function api(body) {
+  const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+  return r.json();
+}
+function toast(t) {
+  const el = document.createElement('div'); el.className = 'toast'; el.textContent = t;
+  document.body.append(el); setTimeout(() => el.remove(), 2200);
+}
+const fmtDT = iso => {
+  if (!iso) return '–';
+  const d = new Date(iso);
+  if (isNaN(d)) return iso;
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+};
+const ansText = (i, a) => a === 'O' ? '對' : a === 'X' ? '錯' : (OPT[i] ? `(${a}) ${OPT[i]['ABCD'.indexOf(a)]}` : a);
+
+// ====== 登入 ======
+$('loginForm').onsubmit = async e => {
+  e.preventDefault();
+  const pw = $('pw').value;
+  if (!pw) return;
+  $('loginBtn').disabled = true;
+  setLoginMsg('登入中…');
+  const ok = await load(pw, true);
+  $('loginBtn').disabled = false;
+  if (ok) { try { sessionStorage.setItem('hseq-admin', pw); } catch (e) {} }
+};
+function setLoginMsg(t, err) { $('loginMsg').textContent = t; $('loginMsg').classList.toggle('err', !!err); }
+$('logout').onclick = () => { try { sessionStorage.removeItem('hseq-admin'); } catch (e) {} location.reload(); };
+
+async function load(pw, fromLogin) {
+  try {
+    const r = await api({ action: 'admin', pw });
+    if (!r.ok) { if (fromLogin) setLoginMsg(r.error || '登入失敗', true); else { $('loginView').hidden = false; $('appView').hidden = true; } return false; }
+    S.pw = pw; S.data = r;
+    $('loginView').hidden = true; $('appView').hidden = false;
+    $('sheet').href = r.sheetUrl;
+    $('quizName').textContent = '測驗：' + r.quiz;
+    $('updated').textContent = '更新於 ' + fmtDT(new Date().toISOString());
+    render();
+    return true;
+  } catch (e) {
+    if (fromLogin) setLoginMsg('連線失敗，請再試一次', true); else toast('連線失敗');
+    return false;
+  }
+}
+$('refresh').onclick = async () => { $('refresh').disabled = true; await load(S.pw); $('refresh').disabled = false; toast('已更新'); };
+
+// ====== 畫面 ======
+function render() {
+  const { rows, answers } = S.data;
+  const n = rows.length, by = o => rows.filter(r => r.office === o);
+  const avg = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
+
+  $('kTotal').textContent = n;
+  $('kTotalS').textContent = `台北 ${by('台北').length}・台中 ${by('台中').length}`;
+  const avS = avg(rows.map(r => r.score)), avT = avg(rows.map(r => r.elapsed));
+  $('kAvg').innerHTML = avS == null ? '–' : `${avS.toFixed(1)}<small>分</small>`;
+  const aTP = avg(by('台北').map(r => r.score)), aTC = avg(by('台中').map(r => r.score));
+  $('kAvgS').textContent = `台北 ${aTP == null ? '–' : aTP.toFixed(1)}・台中 ${aTC == null ? '–' : aTC.toFixed(1)}`;
+  $('kTime').innerHTML = avT == null ? '–' : `${avT.toFixed(1)}<small>秒</small>`;
+  const sorted = rows.map(r => r.elapsed).sort((a, b) => a - b);
+  $('kTimeS').textContent = n ? `最快 ${sorted[0].toFixed(1)}s・最慢 ${sorted[n - 1].toFixed(1)}s` : '';
+  const fast = rows.filter(r => r.deduction === 0).length;
+  $('kFast').innerHTML = n ? `${Math.round(fast / n * 100)}<small>%</small>` : '–';
+  $('kFastS').textContent = n ? `${fast} 人未被扣分` : '';
+  const perfect = rows.filter(r => r.correct === answers.length).length;
+  $('kPerfect').innerHTML = n ? `${perfect}<small>人</small>` : '–';
+  $('kPerfectS').textContent = n ? `滿分 100：${rows.filter(r => r.score === 100).length} 人` : '';
+
+  // 各題答對率
+  const qr = $('qr'); qr.textContent = '';
+  answers.forEach((a, i) => {
+    const c = rows.filter(r => r.answers[i] === a).length, p = n ? c / n : 0;
+    const row = document.createElement('div'); row.className = 'qrow';
+    const no = document.createElement('span'); no.className = 'no'; no.textContent = i + 1;
+    const mid = document.createElement('div');
+    const t = document.createElement('div'); t.className = 't';
+    const em = document.createElement('em'); em.textContent = ansText(i, a);
+    t.append(em, QSHORT[i]); t.title = QSHORT[i];
+    const bar = document.createElement('div'); bar.className = 'bar';
+    const fill = document.createElement('i'); fill.style.width = (p * 100) + '%';
+    if (p < .5) fill.className = 'low'; else if (p < .8) fill.className = 'mid';
+    bar.append(fill); mid.append(t, bar);
+    const pc = document.createElement('span'); pc.className = 'p'; pc.textContent = n ? Math.round(p * 100) + '%' : '–';
+    row.append(no, mid, pc); qr.append(row);
+  });
+
+  // 分數分布
+  const bins = [['0-59', s => s < 60], ['60-69', s => s >= 60 && s < 70], ['70-79', s => s >= 70 && s < 80], ['80-89', s => s >= 80 && s < 90], ['90-99', s => s >= 90 && s < 100], ['100', s => s === 100]];
+  const counts = bins.map(([, f]) => rows.filter(r => f(r.score)).length), max = Math.max(1, ...counts);
+  const hist = $('hist'); hist.textContent = '';
+  bins.forEach(([lab], k) => {
+    const d = document.createElement('div');
+    const b = document.createElement('b'); b.textContent = counts[k];
+    const i = document.createElement('i'); i.style.height = (counts[k] / max * 100) + '%';
+    const s = document.createElement('span'); s.textContent = lab;
+    d.append(b, i, s); hist.append(d);
+  });
+
+  renderWin();
+  renderTable();
+}
+
+function renderWin() {
+  const o = S.winTab, el = $('win');
+  document.querySelectorAll('#winTabs button').forEach(b => b.classList.toggle('on', b.dataset.o === o));
+  const list = S.data.rows.filter(r => r.office === o).sort((a, b) => b.score - a.score || a.elapsed - b.elapsed).slice(0, PRIZES[o]);
+  el.textContent = '';
+  if (!list.length) { el.innerHTML = '<div class="empty">尚無作答紀錄</div>'; return; }
+  list.forEach((r, i) => {
+    const row = document.createElement('div'); row.className = 'wrow';
+    const rk = document.createElement('span'); rk.className = 'rk' + (i < 3 ? ' m' + (i + 1) : ''); rk.textContent = i + 1;
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = r.name;
+    const tm = document.createElement('span'); tm.className = 'tm'; tm.textContent = r.elapsed.toFixed(1) + 's';
+    const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = r.score + ' 分';
+    row.append(rk, nm, tm, sc); el.append(row);
+  });
+}
+document.querySelectorAll('#winTabs button').forEach(b => b.onclick = () => { S.winTab = b.dataset.o; renderWin(); });
+
+function renderTable() {
+  const q = $('q').value.trim().toLowerCase(), fo = $('fo').value, { answers } = S.data;
+  let rows = S.data.rows.filter(r => (!q || r.name.toLowerCase().includes(q)) && (!fo || r.office === fo));
+  const k = S.sortK, dir = S.asc ? 1 : -1;
+  rows.sort((a, b) => (a[k] > b[k] ? 1 : a[k] < b[k] ? -1 : 0) * dir);
+  document.querySelectorAll('th[data-k]').forEach(th => { th.classList.toggle('sorted', th.dataset.k === k); th.classList.toggle('asc', th.dataset.k === k && S.asc); });
+  $('rowCount').textContent = `共 ${rows.length} 筆`;
+  const tb = $('tbody'); tb.textContent = '';
+  if (!rows.length) { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 10; td.className = 'empty'; td.textContent = '沒有資料'; return; }
+  for (const r of rows) {
+    const tr = tb.insertRow();
+    const cell = (v, cls) => { const td = tr.insertCell(); if (v instanceof Node) td.append(v); else td.textContent = v; if (cls) td.className = cls; return td; };
+    cell(fmtDT(r.submittedAt)); cell(fmtDT(r.startedAt)); cell(r.name);
+    const tag = document.createElement('span'); tag.className = 'tag' + (r.office === '台中' ? ' tc' : ''); tag.textContent = r.office; cell(tag);
+    const ans = document.createElement('span'); ans.className = 'ans';
+    r.answers.forEach((a, i) => { const it = document.createElement('i'); it.textContent = a === 'O' ? '○' : a === 'X' ? '✕' : a; if (a !== answers[i]) it.className = 'x'; it.title = `第 ${i + 1} 題`; ans.append(it); });
+    cell(ans);
+    cell(`${r.correct}/${answers.length}`, 'num'); cell(r.elapsed.toFixed(1) + 's', 'num'); cell(r.deduction ? '−' + r.deduction : '0', 'num');
+    const sc = document.createElement('span'); sc.className = 'sc-b'; sc.textContent = r.score; cell(sc, 'num');
+    const del = document.createElement('button'); del.className = 'del'; del.textContent = '刪除';
+    let armT = null;
+    del.onclick = async () => {
+      if (!del.classList.contains('arm')) {
+        del.classList.add('arm'); del.textContent = '確定刪除？';
+        armT = setTimeout(() => { del.classList.remove('arm'); del.textContent = '刪除'; }, 3000);
+        return;
+      }
+      clearTimeout(armT); del.disabled = true; del.textContent = '刪除中…';
+      try {
+        const res = await api({ action: 'adminDelete', pw: S.pw, id: r.id });
+        if (!res.ok) { toast(res.error || '刪除失敗'); del.disabled = false; del.classList.remove('arm'); del.textContent = '刪除'; return; }
+        S.data.rows = S.data.rows.filter(x => x.id !== r.id);
+        render();
+        toast(`已刪除 ${r.name} 的紀錄`);
+      } catch (e) { toast('連線失敗'); del.disabled = false; del.textContent = '刪除'; }
+    };
+    cell(del);
+  }
+}
+$('q').oninput = renderTable; $('fo').onchange = renderTable;
+document.querySelectorAll('th[data-k]').forEach(th => th.onclick = () => {
+  if (S.sortK === th.dataset.k) S.asc = !S.asc; else { S.sortK = th.dataset.k; S.asc = false; }
+  renderTable();
+});
+
+// CSV（含 BOM，Excel 開啟不亂碼）
+$('csv').onclick = () => {
+  const { rows, answers } = S.data;
+  const head = ['送出時間', '開始時間', '姓名', '辦公室', ...answers.map((_, i) => `Q${i + 1}`), '答對題數', '用時(秒)', '扣分', '總分'];
+  const q = v => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
+  const lines = [head, ...rows.map(r => [fmtDT(r.submittedAt), fmtDT(r.startedAt), r.name, r.office, ...r.answers, r.correct, r.elapsed, r.deduction, r.score])].map(l => l.map(q).join(','));
+  const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `HSE有獎徵答_${S.data.quiz}.csv`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+// 同一分頁內自動登入
+try { const pw = sessionStorage.getItem('hseq-admin'); if (pw) load(pw); } catch (e) {}
+</script>
+</body>
+</html>

@@ -96,6 +96,45 @@
   .card h2::before { content: ""; width: 6px; height: 20px; border-radius: 3px; background: var(--green); }
   @media (max-width: 480px) { .card { padding: 18px; } }
 
+  /* 獎品 */
+  .prize {
+    position: relative; overflow: hidden; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px;
+    border-radius: 16px; padding: 20px 22px; margin-bottom: 22px; color: #fff;
+    background: linear-gradient(135deg, #12405a 0%, var(--navy) 60%);
+  }
+  .prize::before { content: ""; position: absolute; left: 38%; top: -50%; width: 70px; height: 220%; background: rgba(34, 176, 75, .35); transform: skewX(-28deg); }
+  .prize .ptext { position: relative; }
+  .prize .k { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--green); }
+  .prize .pv { font-size: clamp(22px, 5vw, 30px); font-weight: 900; line-height: 1.2; margin: 2px 0 12px; }
+  .prize .pv small { display: block; font-size: 15px; font-weight: 700; opacity: .85; }
+  .seats { display: inline-flex; align-items: baseline; gap: 10px; flex-wrap: wrap; background: rgba(255, 255, 255, .1); border-radius: 10px; padding: 6px 12px; }
+  .seats b { font-size: 22px; color: var(--green); }
+  .seats small { opacity: .8; font-size: 13px; }
+  .prize img {
+    position: relative; width: clamp(150px, 30vw, 230px); border-radius: 12px; transform: rotate(-6deg);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, .4), 0 0 0 1px rgba(255, 255, 255, .15);
+  }
+  @media (max-width: 520px) {
+    .prize { grid-template-columns: 1fr; text-align: center; }
+    .prize img { margin: 4px auto 6px; grid-row: 1; width: 70%; }
+  }
+
+  /* 時間扣分提醒 */
+  ol.rules li.hot { padding: 16px 16px 16px 54px; border-radius: 14px; background: var(--warn-soft); border: 1.5px solid #f8c79e; }
+  ol.rules li.hot::before { left: 16px; top: 16px; background: var(--warn); color: #fff; }
+  .hot-h { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 17px; color: #c55a0c; }
+  .hot-h svg { width: 20px; height: 20px; }
+  .hot p { margin: 4px 0 12px; }
+  .hot p b { color: #c55a0c; }
+  .tl { display: grid; grid-template-columns: 2.4fr repeat(5, 1fr); gap: 3px; border-radius: 10px; overflow: hidden; text-align: center; }
+  .tl div { padding: 6px 2px; color: #fff; display: grid; line-height: 1.25; }
+  .tl b { font-size: 12px; font-weight: 700; opacity: .9; }
+  .tl span { font-size: 14px; font-weight: 900; }
+  .tl .free { background: var(--green); }
+  .tl .d1 { background: #f3a44f; } .tl .d2 { background: #ef8f3a; } .tl .d3 { background: #ea7a2a; } .tl .d4 { background: #e0651f; } .tl .d5 { background: #d65218; }
+  .remind { display: flex; gap: 10px; align-items: center; margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: var(--warn-soft); color: #c55a0c; font-weight: 700; font-size: 15px; }
+  .remind svg { width: 20px; height: 20px; flex: none; }
+
   /* 重點數字 */
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
   .stat { border-radius: 14px; padding: 14px; background: linear-gradient(160deg, #f4f8fa, #eaf1f5); }
@@ -340,10 +379,16 @@
   <section id="pHome">
     <div class="card">
       <h2 data-t="rulesTitle"></h2>
-      <div class="stats">
-        <div class="stat g"><div class="k" data-t="stPrize"></div><div class="v" data-h="stPrizeV"></div></div>
-        <div class="stat"><div class="k" data-t="stSeats"></div><div class="v" data-h="stSeatsV"></div></div>
-        <div class="stat"><div class="k" data-t="stTime"></div><div class="v" data-h="stTimeV"></div></div>
+      <div class="prize">
+        <div class="ptext">
+          <div class="k" data-t="stPrize"></div>
+          <div class="pv" data-h="stPrizeV"></div>
+          <div class="seats">
+            <span><b>15</b> <span data-t="stSeatsU"></span></span>
+            <small data-t="stSeatsNote"></small>
+          </div>
+        </div>
+        <img src="assets/easycard.png" alt="NMDC EasyCard">
       </div>
       <ol class="rules">
         <li data-h="r1"></li>
@@ -351,7 +396,21 @@
         <li data-h="r3"></li>
         <li data-h="r4"></li>
         <li data-h="r5"></li>
-        <li data-h="r6"></li>
+        <li class="hot">
+          <div class="hot-h">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>
+            <span data-t="r6Title"></span>
+          </div>
+          <p data-h="r6"></p>
+          <div class="tl">
+            <div class="free"><b>0 – 30s</b><span data-t="tlFree"></span></div>
+            <div class="d1"><b>35s</b><span>−2</span></div>
+            <div class="d2"><b>40s</b><span>−4</span></div>
+            <div class="d3"><b>45s</b><span>−6</span></div>
+            <div class="d4"><b>50s</b><span>−8</span></div>
+            <div class="d5"><b>…</b><span>…</span></div>
+          </div>
+        </li>
       </ol>
 
       <label class="fl" for="name" data-t="nameLabel"></label>
@@ -398,6 +457,10 @@
           <div class="bar"><i id="watchBar"></i></div>
           <p id="watchText"></p>
         </div>
+      </div>
+      <div class="remind">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>
+        <span data-t="remind"></span>
       </div>
       <button type="button" class="btn primary" id="startQuiz" disabled>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>
@@ -462,19 +525,21 @@ const WATCH_REQUIRED = 0.9;    // 至少看過 90% 的片段才能作答
 const T = {
   zh: {
     month: '12 月主題 · 高架作業',
-    heroSub: '看影片、答題目，贏 500 元悠遊卡！',
+    heroSub: '看完影片、完成測驗，就有機會獲得 NMDC 悠遊卡！',
     s1: '填寫資料', s2: '觀看影片', s3: '開始作答', s4: '查看成績',
-    rulesTitle: '活動規則',
-    stPrize: '獎品', stPrizeV: '$500 <small>悠遊卡</small>',
-    stSeats: '名額', stSeatsV: '15 <small>位</small>',
-    stTime: '不扣分時間', stTimeV: '30 <small>秒內</small>',
-    r1: '本月 HSE 主題為<b>高架作業</b>，之後每月皆會有有獎徵答活動。',
-    r2: '獎勵為 <b>500 元悠遊卡</b>，台北辦公室 <b>5</b> 位名額，台中辦公室 <b>10</b> 位名額。',
-    r3: '請仔細把影片看完，題目及觀念都是從影片出。',
-    r4: '作答機會<b>只有一次</b>，但影片可以重複觀看直到熟悉。',
-    r5: '共 10 題，每題 <b>10 分</b>，答對得分，答錯不倒扣。',
-    r6: '作答時間獎勵：10 題在 <b>30 秒內</b>答完不扣分，超過 30 秒後每 5 秒扣 2 分。',
-    nameLabel: '姓名', namePh: '請輸入中文全名',
+    rulesTitle: '活動說明',
+    stPrize: '本月獎品', stPrizeV: '500 元 NMDC 悠遊卡',
+    stSeatsU: '位得獎名額', stSeatsNote: '台中 10 位・台北 5 位',
+    r1: '本月 HSE 主題為「<b>高架作業</b>」，往後每月都會舉辦有獎徵答，歡迎大家踴躍參加。',
+    r2: '獎品為 <b>500 元 NMDC 悠遊卡</b>。',
+    r3: '所有題目皆出自影片內容，請完整觀看影片後再作答。',
+    r4: '每人<b>僅有一次</b>作答機會；作答前可反覆觀看影片。',
+    r5: '共 10 題，每題 <b>10 分</b>，答錯不倒扣。',
+    r6Title: '作答時間會影響分數！',
+    r6: '按下「開始作答」後開始計時，10 題需在 <b>30 秒內</b>完成才能拿到全部分數；超過 30 秒後，<b>每 5 秒扣 2 分</b>。建議先把影片看熟再開始。',
+    tlFree: '不扣分',
+    remind: '按下「開始作答」後立即計時：30 秒內答完不扣分，之後每 5 秒扣 2 分。',
+    nameLabel: '姓名', namePh: '請輸入名字',
     officeLabel: '辦公室',
     tp: '台北辦公室', tc: '台中辦公室', tpSeats: '5 位獲獎名額', tcSeats: '10 位獲獎名額',
     agree: '我已了解規則',
@@ -511,19 +576,21 @@ const T = {
   },
   en: {
     month: 'December Topic · Work at Height',
-    heroSub: 'Watch the video, answer the quiz, win a NT$500 EasyCard!',
+    heroSub: 'Watch the video and complete the quiz for a chance to win an NMDC EasyCard!',
     s1: 'Register', s2: 'Watch', s3: 'Quiz', s4: 'Result',
-    rulesTitle: 'Rules',
-    stPrize: 'Prize', stPrizeV: '$500 <small>EasyCard</small>',
-    stSeats: 'Winners', stSeatsV: '15 <small>total</small>',
-    stTime: 'No-penalty time', stTimeV: '30 <small>sec</small>',
-    r1: 'This month\'s HSE topic is <b>Work at Height</b>. A prize quiz will be held every month.',
-    r2: 'Prize: <b>NT$500 EasyCard</b> — <b>5</b> winners at the Taipei office and <b>10</b> at the Taichung office.',
-    r3: 'Watch the whole video carefully — all questions and concepts come from it.',
-    r4: 'You have <b>only ONE attempt</b>, but you may rewatch the video as many times as you like.',
-    r5: '10 questions, <b>10 points</b> each. No penalty for wrong answers.',
-    r6: 'Time bonus: finish all 10 questions within <b>30 seconds</b> with no deduction; after 30 s, 2 points are deducted every 5 s.',
-    nameLabel: 'Name', namePh: 'Your full name (as used in the company)',
+    rulesTitle: 'How it works',
+    stPrize: 'This month\'s prize', stPrizeV: 'NT$500 NMDC EasyCard',
+    stSeatsU: 'winners', stSeatsNote: 'Taichung 10 · Taipei 5',
+    r1: 'This month\'s HSE topic is <b>Work at Height</b>. A prize quiz will be held every month — everyone is welcome to join!',
+    r2: 'Prize: <b>NT$500 NMDC EasyCard</b>.',
+    r3: 'All questions come from the video, so please watch it in full before answering.',
+    r4: 'Each person has <b>only one attempt</b>, but you can rewatch the video as many times as you like beforehand.',
+    r5: '10 questions, <b>10 points</b> each. No points are deducted for wrong answers.',
+    r6Title: 'Time affects your score!',
+    r6: 'The timer starts when you tap "Start quiz". Finish all 10 questions within <b>30 seconds</b> to keep full marks; after that, <b>2 points are deducted every 5 seconds</b>. Get familiar with the video first.',
+    tlFree: 'No deduction',
+    remind: 'The timer starts as soon as you tap "Start quiz": no deduction within 30 s, then −2 pts every 5 s.',
+    nameLabel: 'Name', namePh: 'Enter your name',
     officeLabel: 'Office',
     tp: 'Taipei Office', tc: 'Taichung Office', tpSeats: '5 winners', tcSeats: '10 winners',
     agree: 'I understand the rules',
@@ -745,14 +812,22 @@ function initPlayer() {
   document.head.append(s);
   setTimeout(() => { if (!player) fallbackPlayer(); }, 12000);
 }
+let ccOff = false;
+function hideCC() {
+  try { player.unloadModule('captions'); player.unloadModule('cc'); } catch (e) {}
+}
 function makePlayer() {
   if (player) return;
   player = new YT.Player('player', {
     videoId: VIDEO_ID,
-    playerVars: { rel: 0, playsinline: 1, modestbranding: 1 },
+    // 影片已燒入中英字幕，預設關閉 YouTube CC 字幕
+    playerVars: { rel: 0, playsinline: 1, modestbranding: 1, cc_load_policy: 0, iv_load_policy: 3 },
     events: {
-      onReady: () => { duration = player.getDuration() || 0; },
-      onStateChange: e => { if (e.data === YT.PlayerState.ENDED) { ended = true; updateWatch(); } },
+      onReady: () => { duration = player.getDuration() || 0; hideCC(); },
+      onStateChange: e => {
+        if (e.data === YT.PlayerState.PLAYING && !ccOff) { hideCC(); ccOff = true; }
+        if (e.data === YT.PlayerState.ENDED) { ended = true; updateWatch(); }
+      },
     },
   });
   watchTimer = setInterval(() => {
@@ -770,7 +845,7 @@ function fallbackPlayer() {
   if (player) return;
   player = 'fallback';
   const f = document.createElement('iframe');
-  f.src = `https://www.youtube.com/embed/${VIDEO_ID}?rel=0&playsinline=1`;
+  f.src = `https://www.youtube.com/embed/${VIDEO_ID}?rel=0&playsinline=1&cc_load_policy=0&iv_load_policy=3`;
   f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
   $('player').replaceWith(f);
   const total = 270;
