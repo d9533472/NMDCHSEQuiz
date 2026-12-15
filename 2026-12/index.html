@@ -750,6 +750,7 @@ function renderClosed() {
 }
 
 $('agree').onclick = async () => {
+  primeVideo();
   if (isClosed()) { show('pVideo'); renderClosed(); updateWatch(); initPlayer(); return; }
   const name = $('name').value.replace(/\s+/g, ' ').trim();
   if (!name) return setMsg('homeMsg', 'errName', true);
@@ -842,6 +843,18 @@ const WATCHED_KEY = 'hseq-watched-' + QUIZ;
 let unlocked = false;
 try { unlocked = localStorage.getItem(WATCHED_KEY) === '1'; } catch (e) {}
 
+// 在使用者點擊當下先靜音播放再暫停，取得瀏覽器的播放權限（iOS 需要），倒數完才能有聲自動播放
+function primeVideo() {
+  const v = $('player');
+  if (v.getAttribute('src')) return;
+  v.src = VIDEO_SRC;
+  v.muted = true;
+  v.play().then(() => {
+    v.muted = false;
+    if (player) return; // 網路慢、倒數已結束：已經在正式播放，不要再暫停
+    v.pause(); v.currentTime = 0;
+  }).catch(() => { v.muted = false; });
+}
 function initPlayer() {
   if (player) return;
   player = $('player');
@@ -855,7 +868,9 @@ function initPlayer() {
   });
   player.addEventListener('seeked', () => { lastT = player.currentTime; });
   player.addEventListener('ended', () => { ended = true; updateWatch(); });
-  player.src = VIDEO_SRC;
+  if (!player.getAttribute('src')) player.src = VIDEO_SRC;
+  // 進到影片頁自動播放；瀏覽器擋下時就維持暫停，讓使用者自己按播放
+  player.play().catch(() => {});
 }
 function updateWatch() {
   let pct = duration ? Math.min(1, watched.size / Math.max(1, Math.floor(duration))) : 0;
