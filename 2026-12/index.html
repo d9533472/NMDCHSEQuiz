@@ -419,11 +419,11 @@
           </div>
           <p data-h="r6"></p>
           <div class="tl">
-            <div class="free"><b>0 – 30s</b><span data-t="tlFree"></span></div>
-            <div class="d1"><b>35s</b><span>−2</span></div>
-            <div class="d2"><b>40s</b><span>−4</span></div>
-            <div class="d3"><b>45s</b><span>−6</span></div>
-            <div class="d4"><b>50s</b><span>−8</span></div>
+            <div class="free"><b>0 – 45s</b><span data-t="tlFree"></span></div>
+            <div class="d1"><b>50s</b><span>−2</span></div>
+            <div class="d2"><b>55s</b><span>−4</span></div>
+            <div class="d3"><b>60s</b><span>−6</span></div>
+            <div class="d4"><b>65s</b><span>−8</span></div>
             <div class="d5"><b>…</b><span>…</span></div>
           </div>
         </li>
@@ -533,7 +533,7 @@
 // ====== 設定 ======
 const API_URL = 'https://script.google.com/macros/s/AKfycbz4Z_J1t67l8pzq86fYk0djAGr8cbT0xWp08Jge_hv_rzTt4aT6rTYJaE04NXwryQi-8A/exec'; // Apps Script 網頁應用程式網址
 const VIDEO_ID = 'ZgXu-ynAd6c'; // YouTube 影片 ID（12 月：高架作業 中英字幕版）
-const FREE_SEC = 30, STEP_SEC = 5, STEP_PTS = 2;
+const FREE_SEC = 45, STEP_SEC = 5, STEP_PTS = 2;
 const QUIZ = '2026-12';                              // 月份代碼（= 資料夾名稱 = 後端 QUIZZES 的 key）
 const DEADLINE = new Date('2026-12-25T23:59:59+08:00'); // 作答截止（後端也會檢查）
 const PRIZES = { '台北': 5, '台中': 10 };
@@ -554,9 +554,9 @@ const T = {
     r4: '每人<b>僅有一次</b>作答機會；作答前可反覆觀看影片。',
     r5: '共 10 題，每題 <b>10 分</b>，答錯不倒扣。',
     r6Title: '作答時間會影響分數！',
-    r6: '按下「開始作答」後開始計時，10 題需在 <b>30 秒內</b>完成才能拿到全部分數；超過 30 秒後，<b>每 5 秒扣 2 分</b>。建議先把影片看熟再開始。',
+    r6: '按下「開始作答」後開始計時，10 題需在 <b>45 秒內</b>完成才能拿到全部分數；超過 45 秒後，<b>每 5 秒扣 2 分</b>。建議先把影片看熟再開始。',
     tlFree: '不扣分',
-    remind: '按下「開始作答」後立即計時：30 秒內答完不扣分，之後每 5 秒扣 2 分。',
+    remind: '按下「開始作答」後立即計時：45 秒內答完不扣分，之後每 5 秒扣 2 分。',
     nameLabel: '姓名', namePh: '請輸入名字',
     officeLabel: '辦公室',
     tp: '台北辦公室', tc: '台中辦公室', tpSeats: '5 位獲獎名額', tcSeats: '10 位獲獎名額',
@@ -608,9 +608,9 @@ const T = {
     r4: 'Each person has <b>only one attempt</b>, but you can rewatch the video as many times as you like beforehand.',
     r5: '10 questions, <b>10 points</b> each. No points are deducted for wrong answers.',
     r6Title: 'Time affects your score!',
-    r6: 'The timer starts when you tap "Start quiz". Finish all 10 questions within <b>30 seconds</b> to keep full marks; after that, <b>2 points are deducted every 5 seconds</b>. Get familiar with the video first.',
+    r6: 'The timer starts when you tap "Start quiz". Finish all 10 questions within <b>45 seconds</b> to keep full marks; after that, <b>2 points are deducted every 5 seconds</b>. Get familiar with the video first.',
     tlFree: 'No deduction',
-    remind: 'The timer starts as soon as you tap "Start quiz": no deduction within 30 s, then −2 pts every 5 s.',
+    remind: 'The timer starts as soon as you tap "Start quiz": no deduction within 45 s, then −2 pts every 5 s.',
     nameLabel: 'Name', namePh: 'Enter your name',
     officeLabel: 'Office',
     tp: 'Taipei Office', tc: 'Taichung Office', tpSeats: '5 winners', tcSeats: '10 winners',
