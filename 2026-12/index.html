@@ -854,6 +854,14 @@ let ccOff = false;
 function hideCC() {
   try { player.unloadModule('captions'); player.unloadModule('cc'); } catch (e) {}
 }
+// 影片已燒入中英字幕：YouTube CC 一律不允許開啟，偵測到被打開就立刻關掉
+setInterval(() => {
+  if (!player || !player.getOption) return;
+  try {
+    const tr = player.getOption('captions', 'track');
+    if (tr && tr.languageCode) { player.setOption('captions', 'track', {}); hideCC(); }
+  } catch (e) {}
+}, 500);
 function makePlayer() {
   if (player) return;
   player = new YT.Player('player', {
