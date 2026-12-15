@@ -837,6 +837,10 @@ async function loadBoard() {
 
 // ====== 影片頁 ======
 let player = null, watched = new Set(), duration = 0, lastT = 0, ended = false;
+// 看完一次就記住（重新整理、重開網頁、重看影片都不用再看一次）
+const WATCHED_KEY = 'hseq-watched-' + QUIZ;
+let unlocked = false;
+try { unlocked = localStorage.getItem(WATCHED_KEY) === '1'; } catch (e) {}
 
 function initPlayer() {
   if (player) return;
@@ -855,7 +859,11 @@ function initPlayer() {
 }
 function updateWatch() {
   let pct = duration ? Math.min(1, watched.size / Math.max(1, Math.floor(duration))) : 0;
-  const ok = pct >= WATCH_REQUIRED && ended;
+  if (!unlocked && pct >= WATCH_REQUIRED && ended) {
+    unlocked = true;
+    try { localStorage.setItem(WATCHED_KEY, '1'); } catch (e) {}
+  }
+  const ok = unlocked;
   if (ok) pct = 1;
   $('watchBar').style.width = (pct * 100).toFixed(0) + '%';
   $('watchPct').textContent = (pct * 100).toFixed(0) + '%';
