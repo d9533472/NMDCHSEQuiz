@@ -188,7 +188,7 @@ const T = {
     on: '進行中', off: '已截止', view: '查看 →', joinS: '參加 →',
     days: d => `${d} 天`, hours: h => `${h} 小時`, n: n => `${n} 人`,
     soonT: '下一期有獎徵答即將推出', soonP: '敬請期待下個月的 HSE 主題！',
-    fmtDL: d => `${d.getMonth() + 1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`,
+    fmtDL: d => `${d.getUTCMonth() + 1}/${d.getUTCDate()}（${'日一二三四五六'[d.getUTCDay()]}）${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`,
   },
   en: {
     heroSub: 'A new HSE topic every month — watch the video, take the quiz, and win a NT$500 NMDC EasyCard!',
@@ -197,7 +197,7 @@ const T = {
     on: 'Open', off: 'Closed', view: 'View →', joinS: 'Join →',
     days: d => `${d} day${d > 1 ? 's' : ''}`, hours: h => `${h} hr${h > 1 ? 's' : ''}`, n: n => `${n}`,
     soonT: 'The next quiz is coming soon', soonP: 'Stay tuned for next month\'s HSE topic!',
-    fmtDL: d => `${d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}, ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`,
+    fmtDL: d => `${d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })}, ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`,
   },
 };
 
@@ -206,6 +206,7 @@ const S = { lang: 'zh', counts: {} };
 const t = (k, ...a) => { const v = T[S.lang][k]; return typeof v === 'function' ? v(...a) : v; };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const isOpen = m => Date.now() <= new Date(m.deadline).getTime();
+const tw = d => new Date(d.getTime() + 8 * 36e5); // 轉成台灣時間（UTC+8），之後一律用 getUTC* 讀取
 
 function render() {
   document.documentElement.lang = S.lang === 'zh' ? 'zh-Hant' : 'en';
@@ -224,7 +225,7 @@ function render() {
     const facts = el('div', 'facts');
     const dl = new Date(cur.deadline), ms = dl - Date.now(), d = Math.floor(ms / 864e5), h = Math.max(1, Math.ceil(ms / 36e5));
     const fact = (k, v, cls) => { const f = el('div', 'fact' + (cls ? ' ' + cls : '')); f.append(el('span', null, k), el('b', null, v)); facts.append(f); };
-    fact(t('deadline'), t('fmtDL', dl));
+    fact(t('deadline'), t('fmtDL', tw(dl)));
     fact(t('left'), d >= 1 ? t('days', d) : t('hours', h), 'hot');
     if (S.counts[cur.id] != null) fact(t('people'), t('n', S.counts[cur.id]));
     const cta = el('span', 'cta', t('join'));

@@ -267,12 +267,13 @@ function toast(t) {
   const el = document.createElement('div'); el.className = 'toast'; el.textContent = t;
   document.body.append(el); setTimeout(() => el.remove(), 2200);
 }
+const tw = d => new Date(d.getTime() + 8 * 36e5); // 轉成台灣時間（UTC+8），之後一律用 getUTC* 讀取
 const fmtDT = iso => {
   if (!iso) return '–';
   const d = new Date(iso);
   if (isNaN(d)) return iso;
-  const p = n => String(n).padStart(2, '0');
-  return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  const p = n => String(n).padStart(2, '0'), t = tw(d);
+  return `${t.getUTCMonth() + 1}/${t.getUTCDate()} ${p(t.getUTCHours())}:${p(t.getUTCMinutes())}:${p(t.getUTCSeconds())}`;
 };
 const ansText = (i, a) => { const o = meta().opt[i]; return a === 'O' ? '對' : a === 'X' ? '錯' : (o ? `(${a}) ${o['ABCD'.indexOf(a)]}` : a); };
 
@@ -300,8 +301,8 @@ async function load(pw, fromLogin) {
     sel.value = r.quiz;
     $('loginView').hidden = true; $('appView').hidden = false;
     $('sheet').href = r.sheetUrl;
-    const dl = new Date(r.deadline);
-    $('quizName').textContent = `截止：${dl.getMonth() + 1}/${dl.getDate()} ${String(dl.getHours()).padStart(2, '0')}:${String(dl.getMinutes()).padStart(2, '0')}・${r.closed ? '已截止' : '進行中'}`;
+    const dl = tw(new Date(r.deadline));
+    $('quizName').textContent = `截止：${dl.getUTCMonth() + 1}/${dl.getUTCDate()} ${String(dl.getUTCHours()).padStart(2, '0')}:${String(dl.getUTCMinutes()).padStart(2, '0')}・${r.closed ? '已截止' : '進行中'}`;
     $('updated').textContent = '更新於 ' + fmtDT(new Date().toISOString());
     render();
     return true;
