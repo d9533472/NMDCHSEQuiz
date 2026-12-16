@@ -212,6 +212,8 @@
   .rk.m1 { background: var(--gold); color: #fff; border: 0; }
   .rk.m2 { background: var(--silver); color: #fff; border: 0; }
   .rk.m3 { background: var(--bronze); color: #fff; border: 0; }
+  .row.hse { opacity: .7; }
+  .row.hse .rk { font-size: 10px; letter-spacing: -.02em; color: var(--muted); background: #eef2f5; }
   .row .nm { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .row .tm { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
   .row .sc { font-weight: 900; font-size: 18px; color: var(--navy); font-variant-numeric: tabular-nums; min-width: 3.4em; text-align: right; }
@@ -569,7 +571,8 @@ const T = {
     tp: '台北辦公室', tc: '台中辦公室', tpSeats: '5 位獲獎名額', tcSeats: '10 位獲獎名額',
     agree: '我已了解規則',
     boardTitle: '目前答題狀況',
-    boardNote: '依分數高低排序，同分時用時較短者在前。虛線以上為目前的獲獎名額。',
+    boardNote: '依分數高低排序，同分時用時較短者在前。虛線以上為目前的獲獎名額。標示「HSE」者為 HSE 同仁，僅列分數、不列入得獎名額。',
+    hseTip: 'HSE 同仁：僅列分數，不列入得獎名額',
     people: n => `${n} 人`,
     empty: '目前還沒有人作答，搶頭香吧！',
     prizeLine: '獲獎線',
@@ -623,7 +626,8 @@ const T = {
     tp: 'Taipei Office', tc: 'Taichung Office', tpSeats: '5 winners', tcSeats: '10 winners',
     agree: 'I understand the rules',
     boardTitle: 'Leaderboard',
-    boardNote: 'Ranked by score; ties are broken by shorter time. Those above the dashed line are currently in the prize zone.',
+    boardNote: 'Ranked by score; ties are broken by shorter time. Those above the dashed line are currently in the prize zone. Entries marked "HSE" are HSE team members — their scores are shown but they are not eligible for prizes.',
+    hseTip: 'HSE team member: score shown, not eligible for prizes',
     people: n => `${n}`,
     empty: 'No one has answered yet — be the first!',
     prizeLine: 'PRIZE LINE',
@@ -819,19 +823,24 @@ function renderBoard() {
     el.querySelector('span').textContent = t('empty');
     return;
   }
-  rows.forEach((r, i) => {
+  // HSE 同仁（r.hse）照常列出分數，但不給名次、不佔獲獎名額
+  const lastWin = rows.filter(r => !r.hse)[PRIZES[office] - 1];
+  const more = rows.filter(r => !r.hse).length > PRIZES[office];
+  let i = -1;
+  rows.forEach(r => {
+    if (!r.hse) i++;
     const row = document.createElement('div');
-    row.className = 'row' + (i < PRIZES[office] ? ' win' : '');
+    row.className = 'row' + (r.hse ? ' hse' : i < PRIZES[office] ? ' win' : '');
     const rk = document.createElement('span');
-    rk.className = 'rk' + (i < 3 ? ' m' + (i + 1) : '');
-    rk.textContent = i + 1;
+    if (r.hse) { rk.className = 'rk'; rk.textContent = 'HSE'; rk.title = t('hseTip'); }
+    else { rk.className = 'rk' + (i < 3 ? ' m' + (i + 1) : ''); rk.textContent = i + 1; }
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = r.name;
     const tm = document.createElement('span'); tm.className = 'tm'; tm.textContent = Number(r.elapsed).toFixed(1) + 's';
     const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = r.score;
     const u = document.createElement('small'); u.textContent = t('pts'); sc.append(u);
     row.append(rk, nm, tm, sc);
     el.append(row);
-    if (i === PRIZES[office] - 1 && rows.length > PRIZES[office]) {
+    if (r === lastWin && more) {
       const c = document.createElement('div'); c.className = 'cutline'; c.textContent = t('prizeLine'); el.append(c);
     }
   });

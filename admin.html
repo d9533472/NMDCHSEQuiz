@@ -118,6 +118,13 @@
   .del.arm { background: var(--danger); color: #fff; border-color: var(--danger); }
   .del:disabled { opacity: .5; }
   .sc-b { font-weight: 900; color: var(--navy); }
+  .exc { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; }
+  .exc input { width: 17px; height: 17px; accent-color: var(--warn); cursor: pointer; margin: 0; }
+  .exc input:checked + span { color: var(--warn); }
+  tr.ex td { background: var(--warn-soft); }
+  tr.ex:hover td { background: #ffe8d4; }
+  .wnote { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .wnote b { color: var(--warn); }
 
   /* 登入 */
   .login { min-height: 100vh; display: grid; place-items: center; padding: 16px; background: radial-gradient(120% 140% at 100% 0%, var(--navy-2) 0%, var(--navy) 55%, #081d29 100%); }
@@ -197,6 +204,7 @@
             <button data-o="台中">台中（前 10 名）</button>
           </div>
           <div class="win" id="win"></div>
+          <div class="wnote" id="winNote" hidden></div>
         </div>
         <div class="card">
           <h2>分數分布</h2>
@@ -223,6 +231,7 @@
             <th data-k="elapsed" class="num">用時</th>
             <th data-k="deduction" class="num">扣分</th>
             <th data-k="score" class="num">總分</th>
+            <th data-k="excluded" title="勾選後分數照常顯示，但不列入得獎名單（例如 HSE 同仁）">不列入得獎</th>
             <th></th>
           </tr></thead>
           <tbody id="tbody"></tbody>
@@ -373,7 +382,11 @@ function render() {
 function renderWin() {
   const o = S.winTab, el = $('win');
   document.querySelectorAll('#winTabs button').forEach(b => b.classList.toggle('on', b.dataset.o === o));
-  const list = S.data.rows.filter(r => r.office === o).sort((a, b) => b.score - a.score || a.elapsed - b.elapsed).slice(0, PRIZES[o]);
+  const all = S.data.rows.filter(r => r.office === o);
+  const list = all.filter(r => !r.excluded).sort((a, b) => b.score - a.score || a.elapsed - b.elapsed).slice(0, PRIZES[o]);
+  const exN = all.filter(r => r.excluded).length;
+  $('winNote').hidden = !exN;
+  $('winNote').innerHTML = exN ? `已排除 <b>${exN}</b> 位不列入得獎的人員（在下方表格「不列入得獎」勾選）` : '';
   el.textContent = '';
   if (!list.length) { el.innerHTML = '<div class="empty">尚無作答紀錄</div>'; return; }
   list.forEach((r, i) => {
@@ -395,9 +408,10 @@ function renderTable() {
   document.querySelectorAll('th[data-k]').forEach(th => { th.classList.toggle('sorted', th.dataset.k === k); th.classList.toggle('asc', th.dataset.k === k && S.asc); });
   $('rowCount').textContent = `共 ${rows.length} 筆`;
   const tb = $('tbody'); tb.textContent = '';
-  if (!rows.length) { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 10; td.className = 'empty'; td.textContent = '沒有資料'; return; }
+  if (!rows.length) { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 11; td.className = 'empty'; td.textContent = '沒有資料'; return; }
   for (const r of rows) {
     const tr = tb.insertRow();
+    if (r.excluded) tr.className = 'ex';
     const cell = (v, cls) => { const td = tr.insertCell(); if (v instanceof Node) td.append(v); else td.textContent = v; if (cls) td.className = cls; return td; };
     cell(fmtDT(r.submittedAt)); cell(fmtDT(r.startedAt)); cell(r.name);
     const tag = document.createElement('span'); tag.className = 'tag' + (r.office === '台中' ? ' tc' : ''); tag.textContent = r.office; cell(tag);
@@ -406,6 +420,23 @@ function renderTable() {
     cell(ans);
     cell(`${r.correct}/${answers.length}`, 'num'); cell(r.elapsed.toFixed(1) + 's', 'num'); cell(r.deduction ? '−' + r.deduction : '0', 'num');
     const sc = document.createElement('span'); sc.className = 'sc-b'; sc.textContent = r.score; cell(sc, 'num');
+    const exl = document.createElement('label'); exl.className = 'exc';
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!r.excluded;
+    const exs = document.createElement('span'); exs.textContent = 'HSE';
+    exl.append(cb, exs);
+    cb.onchange = async () => {
+      const on = cb.checked; cb.disabled = true;
+      try {
+        const res = await api({ action: 'adminExclude', pw: S.pw, name: r.name, office: r.office, on });
+        if (!res.ok) { cb.checked = !on; toast(res.error || '設定失敗'); return; }
+        // 同一人（同辦公室同名）的所有紀錄一起更新
+        const k = x => x.office + '|' + x.name.trim().toLowerCase();
+        S.data.rows.forEach(x => { if (k(x) === k(r)) x.excluded = on; });
+        renderWin(); renderTable();
+        toast(on ? `${r.name} 不列入得獎名單` : `${r.name} 恢復列入得獎名單`);
+      } catch (e) { cb.checked = !on; toast('連線失敗'); } finally { cb.disabled = false; }
+    };
+    cell(exl);
     const del = document.createElement('button'); del.className = 'del'; del.textContent = '刪除';
     let armT = null;
     del.onclick = async () => {
@@ -436,9 +467,9 @@ document.querySelectorAll('th[data-k]').forEach(th => th.onclick = () => {
 // CSV（含 BOM，Excel 開啟不亂碼）
 $('csv').onclick = () => {
   const { rows, answers } = S.data;
-  const head = ['送出時間', '開始時間', '姓名', '辦公室', ...answers.map((_, i) => `Q${i + 1}`), '答對題數', '用時(秒)', '扣分', '總分'];
+  const head = ['送出時間', '開始時間', '姓名', '辦公室', ...answers.map((_, i) => `Q${i + 1}`), '答對題數', '用時(秒)', '扣分', '總分', '不列入得獎'];
   const q = v => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
-  const lines = [head, ...rows.map(r => [fmtDT(r.submittedAt), fmtDT(r.startedAt), r.name, r.office, ...r.answers, r.correct, r.elapsed, r.deduction, r.score])].map(l => l.map(q).join(','));
+  const lines = [head, ...rows.map(r => [fmtDT(r.submittedAt), fmtDT(r.startedAt), r.name, r.office, ...r.answers, r.correct, r.elapsed, r.deduction, r.score, r.excluded ? 'Y' : ''])].map(l => l.map(q).join(','));
   const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `HSE有獎徵答_${S.data.quizName}.csv`; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
