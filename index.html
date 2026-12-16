@@ -116,9 +116,16 @@
   .langs button:hover { border-color: var(--green); background: var(--green-soft); transform: translateY(-2px); }
   .langs b { font-size: 22px; color: var(--navy); }
   .langs small { color: var(--muted); font-size: 13px; }
+  .views { position: fixed; left: 12px; bottom: 12px; z-index: 10; display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, .92); box-shadow: var(--shadow); color: var(--muted); font-size: 13px; }
+  .views[hidden] { display: none; }
+  .views b { color: var(--ink); }
+  .views svg { width: 15px; height: 15px; stroke: currentColor; }
 </style>
 </head>
 <body>
+
+<!-- 瀏覽人數 -->
+<div class="views" id="views" hidden><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span data-t="views"></span><b id="viewsN"></b></div>
 
 <div class="overlay" id="langModal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
@@ -183,6 +190,7 @@ const MONTHS = [
 const T = {
   zh: {
     heroSub: '每月一個 HSE 主題：看影片、答題目，就有機會獲得 500 元 NMDC 悠遊卡！',
+    views: '瀏覽人數',
     live: '本月進行中', deadline: '作答截止', left: '剩餘時間', people: '已參加', prize: '獎品：500 元 NMDC 悠遊卡',
     join: '立即參加', allTitle: '歷月有獎徵答',
     on: '進行中', off: '已截止', view: '查看 →', joinS: '參加 →',
@@ -192,6 +200,7 @@ const T = {
   },
   en: {
     heroSub: 'A new HSE topic every month — watch the video, take the quiz, and win a NT$500 NMDC EasyCard!',
+    views: 'Visitors',
     live: 'Live this month', deadline: 'Deadline', left: 'Time left', people: 'Joined', prize: 'Prize: NT$500 NMDC EasyCard',
     join: 'Join now', allTitle: 'All monthly quizzes',
     on: 'Open', off: 'Closed', view: 'View →', joinS: 'Join →',
@@ -277,6 +286,16 @@ fetch(API_URL + '?action=quizzes').then(r => r.json()).then(r => {
   for (const q of r.list) S.counts[q.id] = q.count;
   render();
 }).catch(() => {});
+// ====== 瀏覽人數（同一個瀏覽器只算一次） ======
+{
+  let seen = false;
+  try { seen = !!localStorage.getItem('hseq-visited'); } catch (e) {}
+  fetch(API_URL + '?' + new URLSearchParams({ action: 'view', add: seen ? '0' : '1' })).then(r => r.json()).then(r => {
+    if (!r.ok) return;
+    $('viewsN').textContent = r.views; $('views').hidden = false;
+    try { localStorage.setItem('hseq-visited', '1'); } catch (e) {}
+  }).catch(() => {});
+}
 </script>
 </body>
 </html>

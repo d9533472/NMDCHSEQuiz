@@ -325,9 +325,16 @@
   .cd .n .fg { stroke: var(--green); stroke-linecap: round; stroke-dasharray: 490; transition: stroke-dashoffset 1s linear; }
   .cd p { margin: 0; opacity: .85; }
   .cd h3 { margin: 0 0 4px; font-size: 22px; }
+  .views { position: fixed; left: 12px; bottom: 12px; z-index: 10; display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, .92); box-shadow: var(--shadow); color: var(--muted); font-size: 13px; }
+  .views[hidden] { display: none; }
+  .views b { color: var(--ink); }
+  .views svg { width: 15px; height: 15px; stroke: currentColor; }
 </style>
 </head>
 <body>
+
+<!-- 瀏覽人數 -->
+<div class="views" id="views" hidden><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span data-t="views"></span><b id="viewsN"></b></div>
 
 <!-- 語言選擇 -->
 <div class="overlay" id="langModal">
@@ -566,6 +573,7 @@ const T = {
     people: n => `${n} 人`,
     empty: '目前還沒有人作答，搶頭香吧！',
     prizeLine: '獲獎線',
+    views: '瀏覽人數',
     pts: '分',
     errName: '請填寫姓名', errOffice: '請選擇辦公室', errNet: '連線失敗，請再試一次', errSetup: '系統尚未設定完成，請稍後再試',
     checking: '確認中…',
@@ -619,6 +627,7 @@ const T = {
     people: n => `${n}`,
     empty: 'No one has answered yet — be the first!',
     prizeLine: 'PRIZE LINE',
+    views: 'Visitors',
     pts: 'pts',
     errName: 'Please enter your name', errOffice: 'Please select your office', errNet: 'Connection failed, please try again', errSetup: 'System not ready yet, please try later',
     checking: 'Checking…',
@@ -832,7 +841,7 @@ async function loadBoard() {
   if (!API_URL) return;
   try {
     const r = await apiGet({ action: 'board' });
-    if (r.ok) { state.board = r.list; renderBoard(); }
+    if (r.ok) { state.board = r.list.filter(x => x.score >= 60); renderBoard(); }
   } catch (e) {}
 }
 
@@ -1012,6 +1021,16 @@ $('toHome').onclick = () => { show('pHome'); loadBoard(); };
 show('pHome');
 applyLang();
 loadBoard();
+// ====== 瀏覽人數（同一個瀏覽器只算一次） ======
+{
+  let seen = false;
+  try { seen = !!localStorage.getItem('hseq-visited'); } catch (e) {}
+  fetch(API_URL + '?' + new URLSearchParams({ action: 'view', add: seen ? '0' : '1' })).then(r => r.json()).then(r => {
+    if (!r.ok) return;
+    $('viewsN').textContent = r.views; $('views').hidden = false;
+    try { localStorage.setItem('hseq-visited', '1'); } catch (e) {}
+  }).catch(() => {});
+}
 </script>
 </body>
 </html>
