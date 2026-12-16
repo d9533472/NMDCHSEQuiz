@@ -70,6 +70,7 @@
   .now .art { position: relative; overflow: hidden; display: grid; place-items: center; background: linear-gradient(135deg, var(--navy-2), var(--navy)); min-height: 240px; }
   .now .art::before { content: ""; position: absolute; left: 30%; top: -30%; width: 80px; height: 170%; background: rgba(34, 176, 75, .4); transform: skewX(-28deg); }
   .now .art img { position: relative; width: 74%; max-width: 300px; border-radius: 14px; transform: rotate(-7deg); box-shadow: 0 18px 40px rgba(0, 0, 0, .45); }
+  .now .art img.illus { width: 100%; max-width: 420px; border-radius: 0; transform: none; box-shadow: none; }
   .now .art .prize { position: absolute; left: 16px; bottom: 14px; color: #fff; font-size: 13px; font-weight: 700; background: rgba(255, 255, 255, .12); padding: 4px 10px; border-radius: 8px; }
   @media (max-width: 720px) { .now { grid-template-columns: 1fr; } .now .art { order: -1; min-height: 200px; } .now .txt { padding: 22px; } }
 
@@ -177,13 +178,14 @@
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbz4Z_J1t67l8pzq86fYk0djAGr8cbT0xWp08Jge_hv_rzTt4aT6rTYJaE04NXwryQi-8A/exec';
 
-// ====== 每月清單：新增月份時在最上面加一筆 ======
+// ====== 每月清單：新增月份時在最上面加一筆（art 可放該月主題示意圖） ======
 const MONTHS = [
   {
     id: '2026-12',
     ym: { zh: '2026 年 12 月', en: 'December 2026' },
     topic: { zh: '高架作業', en: 'Work at Height' },
     deadline: '2026-12-25T23:59:59+08:00',
+    art: { src: 'assets/2026-12-height.svg', alt: { zh: '高架作業示意圖', en: 'Work at height illustration' } }, // 本月卡片圖；沒有就顯示悠遊卡
   },
 ];
 
@@ -241,7 +243,9 @@ function render() {
     cta.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>');
     txt.append(live, el('p', 'ym', cur.ym[L]), h2, facts, cta);
     const art = el('div', 'art');
-    const img = el('img'); img.src = 'assets/easycard.png'; img.alt = 'NMDC EasyCard';
+    const img = el('img');
+    if (cur.art) { img.src = cur.art.src; img.alt = cur.art.alt[L]; img.className = 'illus'; }
+    else { img.src = 'assets/easycard.png'; img.alt = 'NMDC EasyCard'; }
     art.append(img, el('span', 'prize', t('prize')));
     a.append(txt, art);
     box.append(a);

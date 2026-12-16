@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="高架作業示意圖：施工架上的作業人員戴安全帽、穿戴全身式安全帶並掛在上方錨點">
+  <!-- 背景建築剪影 -->
+  <g fill="#ffffff" opacity=".07">
+    <rect x="20" y="120" width="50" height="150"/>
+    <rect x="76" y="80" width="36" height="190"/>
+    <rect x="318" y="100" width="62" height="170"/>
+  </g>
+  <!-- 地面 -->
+  <rect x="0" y="270" width="400" height="30" fill="#081d29" opacity=".55"/>
+
+  <!-- 施工架立柱與上方錨點橫桿 -->
+  <g stroke="#c9d6de" stroke-width="6" stroke-linecap="round">
+    <line x1="150" y1="16" x2="150" y2="270"/>
+    <line x1="290" y1="16" x2="290" y2="270"/>
+    <line x1="142" y1="16" x2="298" y2="16"/>
+  </g>
+  <!-- 交叉拉桿 -->
+  <g stroke="#c9d6de" stroke-width="3" opacity=".55">
+    <line x1="150" y1="128" x2="290" y2="200"/>
+    <line x1="290" y1="128" x2="150" y2="200"/>
+    <line x1="150" y1="208" x2="290" y2="270"/>
+    <line x1="290" y1="208" x2="150" y2="270"/>
+  </g>
+
+  <!-- 下層踏板與護欄 -->
+  <rect x="140" y="200" width="160" height="8" rx="2" fill="#8a6a45"/>
+  <g stroke="#e7eef2" stroke-width="4" stroke-linecap="round">
+    <line x1="150" y1="164" x2="290" y2="164"/>
+    <line x1="150" y1="182" x2="290" y2="182"/>
+  </g>
+
+  <!-- 警告標示 -->
+  <path d="M220 216 L242 254 L198 254 Z" fill="#f2b01e" stroke="#0c2b3d" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="218" y="229" width="4" height="13" rx="2" fill="#0c2b3d"/>
+  <circle cx="220" cy="247" r="2.4" fill="#0c2b3d"/>
+
+  <!-- 爬梯 -->
+  <g stroke="#f2b01e" stroke-width="4" stroke-linecap="round">
+    <line x1="104" y1="270" x2="118" y2="118"/>
+    <line x1="126" y1="270" x2="140" y2="118"/>
+    <line x1="106" y1="250" x2="128" y2="250"/>
+    <line x1="108" y1="228" x2="130" y2="228"/>
+    <line x1="110" y1="206" x2="132" y2="206"/>
+    <line x1="112" y1="184" x2="134" y2="184"/>
+    <line x1="114" y1="162" x2="136" y2="162"/>
+    <line x1="116" y1="140" x2="138" y2="140"/>
+  </g>
+
+  <!-- 安全母索／掛鉤（錨點） -->
+  <circle cx="246" cy="22" r="6" fill="none" stroke="#22b04b" stroke-width="3.5"/>
+  <path d="M246 28 C 246 44, 236 50, 230 60" fill="none" stroke="#22b04b" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- 作業人員 -->
+  <g>
+    <!-- 腿 -->
+    <rect x="204" y="88" width="9" height="30" rx="3" fill="#4f7f9b"/>
+    <rect x="217" y="88" width="9" height="30" rx="3" fill="#4f7f9b"/>
+    <rect x="201" y="114" width="13" height="6" rx="2" fill="#0a1a24"/>
+    <rect x="216" y="114" width="13" height="6" rx="2" fill="#0a1a24"/>
+    <!-- 手臂 -->
+    <path d="M202 60 L190 80 L196 84" fill="none" stroke="#ef7d22" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M228 60 L242 72 L252 62" fill="none" stroke="#ef7d22" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="197" cy="84" r="4" fill="#f1c7a3"/>
+    <circle cx="253" cy="60" r="4" fill="#f1c7a3"/>
+    <!-- 反光背心 -->
+    <rect x="200" y="52" width="30" height="40" rx="7" fill="#ef7d22"/>
+    <rect x="200" y="74" width="30" height="4" fill="#ffffff" opacity=".9"/>
+    <rect x="200" y="82" width="30" height="4" fill="#ffffff" opacity=".9"/>
+    <!-- 全身式安全帶 -->
+    <g stroke="#22b04b" stroke-width="3.5" stroke-linecap="round" fill="none">
+      <line x1="206" y1="53" x2="210" y2="90"/>
+      <line x1="224" y1="53" x2="220" y2="90"/>
+      <line x1="207" y1="66" x2="223" y2="66"/>
+      <path d="M210 90 Q 205 100, 206 104"/>
+      <path d="M220 90 Q 225 100, 224 104"/>
+    </g>
+    <circle cx="230" cy="60" r="3" fill="#22b04b"/>
+    <!-- 頭與安全帽 -->
+    <rect x="211" y="44" width="8" height="9" fill="#f1c7a3"/>
+    <circle cx="215" cy="38" r="10" fill="#f1c7a3"/>
+    <path d="M203 35 A 12 12 0 0 1 227 35 Z" fill="#ffffff"/>
+    <rect x="200" y="33" width="30" height="4" rx="2" fill="#ffffff"/>
+    <rect x="213" y="24" width="4" height="10" rx="1.5" fill="#22b04b"/>
+  </g>
+
+  <!-- 上層踏板、護欄（在人員前方） -->
+  <g stroke="#e7eef2" stroke-width="4" stroke-linecap="round">
+    <line x1="150" y1="82" x2="290" y2="82"/>
+    <line x1="150" y1="101" x2="290" y2="101"/>
+  </g>
+  <rect x="146" y="110" width="148" height="10" fill="#f2b01e"/>
+  <g fill="#0c2b3d">
+    <path d="M160 110 h8 l-6 10 h-8 z"/><path d="M184 110 h8 l-6 10 h-8 z"/><path d="M208 110 h8 l-6 10 h-8 z"/>
+    <path d="M232 110 h8 l-6 10 h-8 z"/><path d="M256 110 h8 l-6 10 h-8 z"/><path d="M280 110 h8 l-6 10 h-8 z"/>
+  </g>
+  <rect x="140" y="120" width="160" height="8" rx="2" fill="#8a6a45"/>
+
+  <!-- 2 公尺高度標示 -->
+  <g stroke="#ffffff" stroke-width="2" opacity=".75">
+    <line x1="318" y1="120" x2="318" y2="270"/>
+    <line x1="312" y1="120" x2="324" y2="120"/>
+    <line x1="312" y1="270" x2="324" y2="270"/>
+  </g>
+  <text x="330" y="200" fill="#ffffff" opacity=".85" font-family="Segoe UI, Noto Sans TC, sans-serif" font-size="16" font-weight="700">≥ 2 m</text>
+</svg>
